@@ -1,0 +1,6 @@
+import {start} from './open.mjs';let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x)};
+const {b,p,errs,open,say}=await start();await open('canoe.jpg');const S=()=>p.evaluate(()=>JSON.parse(JSON.stringify(__edit.S())));const snap=async n=>{await p.waitForTimeout(300);await p.screenshot({path:`shots/e${n}.png`})};
+await say('black and white background');ok('mono',(await S()).back==='mono');await snap(1);await say('turn it into a sticker');ok('ring',(await S()).ring===30);await snap(2);
+await p.setInputFiles('#back','public/img/hiker.jpg');await p.waitForTimeout(700);ok('pic',(await S()).back==='pic');await snap(3);await say('darken the background and square');await snap(4);
+await p.click('#home');await p.waitForTimeout(200);await p.screenshot({path:'shots/e5.png'});await p.click('#newpage');await p.waitForTimeout(150);await p.click('#blank >> text=Story');await p.click('#blank [title="#ffd23f"]');await p.click('#blank >> text=Start >> nth=-1');await p.waitForTimeout(700);await say('write "BIG SALE" in the middle in black');await snap(6);ok('blank',(await S()).items.length===1);
+ok('no errors',!errs.length,errs.join('|'));await b.close();console.log(bad,'bad');
