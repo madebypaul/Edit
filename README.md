@@ -4,6 +4,14 @@ A photo and video editor that opens from Claude Code. Type `/edit` and a page op
 
 Everything happens on your computer. Nothing is uploaded, and your original file is never changed.
 
+## Install
+
+In Claude Code, type:
+
+    /plugin install edit --marketplace madebypaul/Edit
+
+Then type `/edit`.
+
 ## Try asking
 
 - "Fix this photo"
@@ -40,6 +48,14 @@ It doesn't use AI image models, so it can't remove backgrounds or objects. It al
 - iPhone HEIC photos should work on a Mac. Elsewhere, export them as JPG first.
 - After `/edit`, you can keep typing changes. The first time, Claude Code may ask permission to run the editor: choose "Yes, and don't ask again".
 - The page closes down an hour after it was last used. Type `/edit` to start it again.
+
+## Privacy
+
+Edit reads only the photos and videos you open. It keeps its copies on your computer until you delete them, and it doesn't collect or send anything. If you ask Claude to look at a photo, Claude sees it as it would any file you share with it.
+
+## Help
+
+Questions or problems? [Open an issue](https://github.com/madebypaul/Edit/issues). Issues are public, so leave out private photos and details.
 
 ## For developers
 
