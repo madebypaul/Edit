@@ -1,0 +1,7 @@
+{
+  "name": "edit",
+  "displayName": "Edit",
+  "version": "1.2.0",
+  "description": "A photo and video editor that opens from Claude Code. Edit by hand or by describing what you want. Files stay on your computer.",
+  "author": { "name": "madebypaul" }
+}

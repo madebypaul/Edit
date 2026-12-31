@@ -1,0 +1,6 @@
+{
+  "name": "edit-local",
+  "description": "The edit plugin.",
+  "owner": { "name": "madebypaul" },
+  "plugins": [{ "name": "edit", "source": "./", "description": "Edit photos and videos by describing what you want." }]
+}

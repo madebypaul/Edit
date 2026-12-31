@@ -1,0 +1,59 @@
+# Edit
+
+A photo and video editor that opens from Claude Code. Type `/edit` and a page opens in your browser. Drop in a file, then edit by hand or tell Claude what you want. Both work on the same file, and the page updates as you go. No file yet? Click **Try the sample photo**.
+
+Everything happens on your computer. Nothing is uploaded, and your original file is never changed.
+
+## Try asking
+
+- "Fix this photo"
+- "Cut the first 10 seconds and make it vertical"
+- "Get this ready for TikTok and put SUMMER SALE at the top"
+
+## On the page
+
+- **Fix it** measures the light, color and loudness, and corrects what is off.
+- **Export** in one click for YouTube, TikTok, Reels, Shorts, Instagram and thumbnails.
+
+- **Trim** on a timeline that shows the pictures and the sound.
+- **Crop** with a box, and drag to choose what stays in view.
+- **Drag text** where you want it, and choose when it shows.
+- **Color** sliders that preview live, plus sound, rotate, resize, speed, captions and compress.
+- **Before / after** slider, undo and redo, every version kept, and download.
+
+## What it does
+
+- **Video:** trim, cut, crop, resize, rotate, make vertical, change speed, compress, cut silences, adjust color, add text and captions you provide. Saves as MP4.
+- **Photo:** crop, resize, rotate, compress, convert (JPG, PNG, WebP), adjust brightness, contrast and color, add text.
+
+It doesn't use AI image models, so it can't remove backgrounds or objects. It also can't sharpen, add music, join clips, draw emoji, or write captions from speech. It says so when asked.
+
+## What it needs
+
+[Node.js](https://nodejs.org) 18 or newer, and [ffmpeg](https://ffmpeg.org) with text support (on a Mac, `brew install ffmpeg-full`). `/edit` checks for them and asks before installing anything.
+
+## Good to know
+
+- Files are kept in the `Edits` folder in your home folder: a copy of the original plus one file per version. To free up space, delete a project's folder there.
+- Every version is made from the original, so quality doesn't drop with each edit.
+- Edited photos don't keep hidden camera details such as date and location. Edited videos may.
+- iPhone HEIC photos should work on a Mac. Elsewhere, export them as JPG first.
+- After `/edit`, you can keep typing changes. The first time, Claude Code may ask permission to run the editor: choose "Yes, and don't ask again".
+- The page closes down an hour after it was last used. Type `/edit` to start it again.
+
+## For developers
+
+| File | Job |
+|---|---|
+| `skills/edit/SKILL.md` | What Claude reads |
+| `app/edit.mjs` | The command Claude runs |
+| `app/server.mjs` | The local page, on 127.0.0.1 only |
+| `app/ops.mjs` | Every edit. Add new ones here |
+| `app/fix.mjs` | Works out what "Fix it" should change |
+| `app/render.mjs`, `app/media.mjs`, `app/font.mjs` | Building the ffmpeg run, reading files, fitting text |
+| `app/project.mjs` | Versions and undo |
+| `app/web/` | The page |
+
+No packages to install. Run the tests with `node --test test/*.test.mjs`.
+
+The sample photo is by Rachel Michetti (CC0). The Inter font is under the SIL Open Font License, in `app/fonts/OFL.txt`.

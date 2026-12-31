@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='none' stroke='%23e8a317' stroke-width='4' d='M10 2v20h20M2 10h20v20'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="defs"><filter id="live" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
+  <feComponentTransfer><feFuncR type="gamma"/><feFuncG type="gamma"/><feFuncB type="gamma"/></feComponentTransfer>
+  <feComponentTransfer><feFuncR type="linear"/><feFuncG type="linear"/><feFuncB type="linear"/></feComponentTransfer>
+  <feColorMatrix type="matrix"/>
+</filter></svg>
+
+<header>
+  <strong id="name">Edit</strong>
+  <span id="facts"></span>
+  <div class="group" id="history-buttons" hidden>
+    <button id="undo">Undo</button>
+    <button id="redo">Redo</button>
+  </div>
+  <button id="compare" aria-pressed="false" hidden>Before / after</button>
+  <button id="another" hidden>Open another</button>
+  <a class="button primary" id="download" hidden>Download</a>
+</header>
+
+<main>
+  <section id="empty" hidden>
+    <p id="missing" hidden></p>
+    <label id="drop">
+      <input type="file" id="file" accept="image/*,video/*,.mkv,.heic">
+      <span class="big">Drop a photo or video here</span>
+      <span>or click to choose one</span>
+    </label>
+    <button id="sample"><img src="/sample.jpg" alt="" width="72" height="48"><span>Try the sample photo</span></button>
+    <section id="recent" hidden><h2>Recent</h2><ul></ul></section>
+    <p>Files stay on this computer. Your original is never changed.</p>
+  </section>
+
+  <div id="work" hidden>
+  <section id="stage">
+    <div id="frame">
+      <div id="media"></div>
+      <div id="before" hidden></div>
+      <div id="split" role="slider" tabindex="0" aria-label="Before and after" aria-valuemin="0" aria-valuemax="100" hidden><b>Before</b><b>After</b></div>
+      <div id="guides" hidden><i></i><i></i></div>
+      <div id="words" tabindex="0" aria-label="Text. Drag it, or move it with the arrow keys." hidden></div>
+      <div id="crop" hidden tabindex="0" aria-label="Crop area. Arrow keys move it, Shift with arrow keys resizes it."><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div>
+    </div>
+  </section>
+  <section id="timeline" aria-label="Timeline" hidden>
+    <div id="transport">
+      <button id="play">Play</button>
+      <span id="clock"></span>
+      <button id="snap">Save this frame</button>
+      <button id="mute">Mute</button>
+    </div>
+    <div id="track" role="slider" tabindex="0" aria-label="Position in the video">
+      <div id="pictures"></div>
+      <div class="dim"></div><div class="dim"></div>
+      <div id="range" hidden><i role="slider" tabindex="0" aria-label="Start" data-r="s"></i><i role="slider" tabindex="0" aria-label="End" data-r="e"></i></div>
+      <div id="playhead"></div>
+    </div>
+  </section>
+  </div>
+
+  <aside id="side" hidden>
+    <button id="fix" class="primary">Fix it</button>
+    <nav id="tools" aria-label="Tools"></nav>
+    <form id="panel" autocomplete="off"></form>
+    <section id="versions"><h2>Versions</h2><ol></ol></section>
+    <p class="hint">Or tell Claude what to change. This page updates by itself.</p>
+  </aside>
+</main>
+
+<div id="working" role="status" hidden><span></span><progress max="1"></progress><button id="cancel">Cancel</button></div>
+<div id="message" role="alert" hidden><span></span><button aria-label="Close">Close</button></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
