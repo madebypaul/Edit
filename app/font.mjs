@@ -82,11 +82,13 @@ export function fontFor(text) {
   const chars = [...new Set(text)].filter((c) => !/\s/.test(c));
   const missing = chars.filter((c) => !load(BUNDLED).has(c));
   if (!missing.length) return load(BUNDLED);
-  for (const file of SYSTEM) {
+  // Windows has a font that would draw emoji as bare outlines, unlike the preview on the page.
+  const emoji = text.match(/\p{Emoji_Presentation}|\p{Emoji}\ufe0f/gu);
+  for (const file of emoji ? [] : SYSTEM) {
     const font = load(file);
     if (font && chars.every((c) => font.has(c))) return font;
   }
-  throw new UserError(`These characters can't be drawn with the fonts available: ${missing.join(' ')}. Emoji aren't supported. Please leave them out.`);
+  throw new UserError(`These characters can't be drawn with the fonts available: ${[...new Set(emoji ?? missing)].join(' ')}. Emoji aren't supported. Please leave them out.`);
 }
 
 export function wrap(font, text, maxEms) {

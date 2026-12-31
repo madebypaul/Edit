@@ -35,6 +35,7 @@ test('photo crop, resize, rotate, convert and text', () => {
   assert.ok(apply({ op: 'text', text: 'Hello\nthere', position: 'top', background: true }).file);
   assert.ok(apply({ op: 'text', text: 'Привет, κόσμε' }).file);
   assert.match(refuse({ op: 'text', text: 'Party 🎉' }), /🎉/);
+  assert.match(refuse({ op: 'text', text: 'Love ❤️' }), /❤️/);
   edit(['goto', '0']);
   assert.ok(fs.statSync(apply({ op: 'compress', targetMB: 0.03 }).file).size <= 30000);
 });
