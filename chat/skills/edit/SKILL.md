@@ -63,12 +63,13 @@ If you have no `show_widget`, say the editor needs the Claude desktop app. Never
 <script>
 (()=>{
 const start={};
-const $=i=>document.getElementById(i),view=$('view'),stage=$('stage'),bars=['b','c','s','w'];
+const el=i=>document.getElementById(i),view=el('view'),stage=el('stage'),bars=['b','c','s','w'];
 const fresh=()=>({rot:0,flip:0,b:0,c:0,s:0,w:0,crop:{x:0,y:0,w:1,h:1},text:[]});
 let img,name,type,S=fresh(),hist=[],at=0,mode='',sel=-1,before=false,box,drag,loading=0;
-const say=t=>{$('say').textContent=t};
+const say=t=>{el('say').textContent=t};
 const size=q=>q.rot%2?[img.height,img.width]:[img.width,img.height];
 const clamp=(v,a,z)=>Math.min(z,Math.max(a,v));
+const cropping=()=>before?false:mode=='crop';
 const shown=()=>before||mode=='crop'?{x:0,y:0,w:1,h:1}:S.crop;
 
 function paint(cv,q,C,k){
@@ -89,7 +90,7 @@ function paint(cv,q,C,k){
   g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   for(const t of q.text){
     const z=t.z*Math.max(W,H)*k,x=(t.x-C.x)*W*k,y=(t.y-C.y)*H*k;
-    g.font='bold '+z+'px system-ui,sans-serif';g.lineWidth=z/12;g.strokeStyle='#0006';g.fillStyle=t.ink;
+    g.font='bold '+z+'px system-ui,sans-serif';g.lineWidth=z/12;g.strokeStyle='#0006';g.fillStyle=t.tint;
     g.strokeText(t.t,x,y);g.fillText(t.t,x,y);
   }
   return g;
@@ -98,17 +99,17 @@ function paint(cv,q,C,k){
 function draw(){
   if(!img)return;
   const q=before?fresh():S,C=shown(),[W,H]=size(q),w=C.w*W,h=C.h*H;
-  const fit=Math.min(stage.clientWidth/w,440/h,3),k=Math.min(1,fit*(window.devicePixelRatio||1));
+  const fit=Math.min(stage.clientWidth/w,440/h,3),k=Math.min(1,fit*(devicePixelRatio||1));
   const g=paint(view,q,C,k);
   view.style.width=w*fit+'px';view.style.height=h*fit+'px';
-  if(mode=='crop'&&!before){
+  if(cropping()){
     const X=box.x*view.width,Y=box.y*view.height,bw=box.w*view.width,bh=box.h*view.height,u=view.width/(w*fit);
     g.fillStyle='#0009';g.beginPath();g.rect(0,0,view.width,view.height);g.rect(X,Y,bw,bh);g.fill('evenodd');
     g.strokeStyle='#fff';g.lineWidth=2*u;g.strokeRect(X,Y,bw,bh);g.fillStyle='#fff';
     for(const a of [0,1])for(const b of [0,1])g.fillRect(X+a*bw-7*u,Y+b*bh-7*u,14*u,14*u);
   }
-  for(const n of bars)$(n).value=S[n];
-  $('croprow').hidden=mode!='crop';$('textrow').hidden=mode!='text';
+  for(const n of bars)el(n).value=S[n];
+  el('croprow').hidden=mode!='crop';el('textrow').hidden=mode!='text';
   document.querySelector('[data-a=crop]').setAttribute('aria-pressed',mode=='crop');
   document.querySelector('[data-a=before]').setAttribute('aria-pressed',before);
 }
@@ -130,20 +131,20 @@ function flip(){
   S.flip^=1;S.crop.x=1-S.crop.x-S.crop.w;for(const t of S.text)t.x=1-t.x;
 }
 function pick(i){
-  sel=i;mode='text';const t=S.text[i];$('words').value=t.t;$('ink').value=t.ink;$('big').value=t.z*100;
+  sel=i;mode='text';const t=S.text[i];el('words').value=t.t;el('ink').value=t.tint;el('big').value=t.z*100;
 }
 function addText(t){
   const C=S.crop,[W,H]=size(S);
-  S.text.push({t,x:C.x+C.w/2,y:C.y+C.h/2,z:clamp(C.w*W*.09/Math.max(W,H),.02,.4),ink:'#ffffff'});
+  S.text.push({t,x:C.x+C.w/2,y:C.y+C.h/2,z:clamp(C.w*W*.09/Math.max(W,H),.02,.4),tint:'#ffffff'});
 }
 
 async function load(f){
   if(!f)return;
-  const mine=++loading;say('Opening your photo…');
+  const mine=++loading,{name:label}=f;say('Opening your photo…');
   let m;
   try{m=await createImageBitmap(f)}catch(e){if(mine==loading)say("That file couldn't be opened. Try a JPG, PNG or WebP photo.");return}
   if(mine!=loading)return;
-  img=m;name=f.name.replace(/\.[^.]*$/,'')||'photo';type=/jpeg|webp/.test(f.type)?f.type:'image/png';
+  img=m;name=(label.includes('.')?label.slice(0,label.lastIndexOf('.')):label)||'photo';type=/jpeg|webp/.test(f.type)?f.type:'image/png';
   S=fresh();mode='';sel=-1;before=false;hist=[JSON.stringify(S)];at=0;
   for(const [k,n] of [['brightness','b'],['contrast','c'],['color','s'],['warmth','w']])S[n]=clamp(+start[k]||0,-100,100);
   for(let i=(start.turn||0)%4;i>0;i--)turn();
@@ -151,7 +152,7 @@ async function load(f){
   if(start.ratio){shape(start.ratio);S.crop=box}
   if(start.text)addText(String(start.text));
   keep();
-  $('empty').hidden=true;view.hidden=$('tools').hidden=false;say('');draw();
+  el('empty').hidden=true;view.hidden=el('tools').hidden=false;say('');draw();
 }
 
 async function finished(){
@@ -162,27 +163,27 @@ async function finished(){
   return new File([b],name+'-edited.'+{'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[b.type],{type:b.type});
 }
 async function save(){
-  const f=await finished(),host=window.app;
+  const f=await finished(),{name:label}=f,host=typeof app=='undefined'?null:app;
   if(host?.getHostCapabilities?.()?.downloadFile){
     const blob=await new Promise(r=>{const d=new FileReader;d.onload=()=>r(d.result.split(',')[1]);d.readAsDataURL(f)});
-    const r=await host.downloadFile({contents:[{type:'resource',resource:{uri:'file:///'+encodeURIComponent(f.name),mimeType:f.type,blob}}]});
-    say(r?.isError?"It wasn't saved.":'Saved a copy as '+f.name+'. Your original is unchanged.');
+    const r=await host.downloadFile({contents:[{type:'resource',resource:{uri:'file:///'+encodeURIComponent(label),mimeType:f.type,blob}}]});
+    say(r?.isError?"It wasn't saved.":'Saved a copy as '+label+'. Your original is unchanged.');
   }else{
-    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-    say('Look for '+f.name+' in your Downloads. If it is not there, press Send to Claude.');
+    const url=URL.createObjectURL(f);Object.assign(document.createElement('a'),{href:url,download:label}).click();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    say('Look for '+label+' in your Downloads. If it is not there, press Send to Claude.');
   }
 }
-async function send(){await window.app.attachFiles([await finished()]);say('Your photo is in the message box.')}
+async function send(){await app.attachFiles([await finished()]);say('Your photo is in the message box.')}
 
 const acts={
-  open(){$('file').value='';$('file').click()},
-  crop(){const on=mode!='crop';leave();if(on){mode='crop';box={...S.crop};$('ratio').value=''}},
+  open(){el('file').value='';el('file').click()},
+  crop(){const on=mode!='crop';leave();if(on){mode='crop';box={...S.crop};el('ratio').value=''}},
   cropdone(){leave()},
-  whole(){box={x:0,y:0,w:1,h:1};$('ratio').value=''},
+  whole(){box={x:0,y:0,w:1,h:1};el('ratio').value=''},
   turn(){leave();turn();keep()},
   flip(){leave();flip();keep()},
-  text(){leave();addText('Your text');keep();pick(S.text.length-1);draw();$('words').select()},
+  text(){leave();addText('Your text');keep();pick(S.text.length-1);draw();el('words').select()},
   textoff(){S.text.splice(sel,1);sel=-1;mode='';keep()},
   textdone(){leave()},
   undo(){step(-1)},redo(){step(1)},
@@ -190,33 +191,35 @@ const acts={
   reset(){leave();S=fresh();keep()},
   save,send
 };
-$('ed').onclick=async e=>{
+el('ed').onclick=async e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
-  try{await acts[a]()}catch(x){say({send:"It couldn't be sent. Press Save instead.",save:"It couldn't be saved. Press Send to Claude instead."}[a]||"That didn't work. Your original is unchanged.")}
+  const act=acts[a];
+  try{await act()}catch(x){say({send:"It couldn't be sent. Press Save instead.",save:"It couldn't be saved. Press Send to Claude instead."}[a]||"That didn't work. Your original is unchanged.")}
   draw();
 };
-$('file').onchange=e=>load(e.target.files[0]);
+el('file').onchange=e=>load(e.target.files[0]);
 stage.ondragover=e=>{e.preventDefault();stage.classList.add('over')};
 stage.ondragleave=()=>stage.classList.remove('over');
 stage.ondrop=e=>{e.preventDefault();stage.classList.remove('over');load(e.dataTransfer.files[0])};
 document.onpaste=e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f)load(f)};
-for(const n of bars){$(n).oninput=()=>{const v=+$(n).value;before=false;S[n]=v;draw()};$(n).onchange=()=>{if(mode!='crop')keep()}}
-$('ratio').onchange=e=>{shape(e.target.value);draw()};
-$('words').oninput=e=>{S.text[sel].t=e.target.value;draw()};
-$('ink').oninput=e=>{S.text[sel].ink=e.target.value;draw()};
-$('big').oninput=e=>{S.text[sel].z=e.target.value/100;draw()};
-for(const n of ['words','ink','big'])$(n).onchange=()=>{if(mode=='text')keep()};
+for(const n of bars){el(n).oninput=()=>{const v=+el(n).value;before=false;S[n]=v;draw()};el(n).onchange=()=>{if(mode!='crop')keep()}}
+el('ratio').onchange=e=>{shape(e.target.value);draw()};
+el('words').oninput=e=>{S.text[sel].t=e.target.value;draw()};
+el('ink').oninput=e=>{S.text[sel].tint=e.target.value;draw()};
+el('big').oninput=e=>{S.text[sel].z=e.target.value/100;draw()};
+for(const n of ['words','ink','big'])el(n).onchange=()=>{if(mode=='text')keep()};
 
-const spot=e=>{const r=view.getBoundingClientRect(),C=shown();return[C.x+(e.clientX-r.left)/r.width*C.w,C.y+(e.clientY-r.top)/r.height*C.h,r.width/C.w,r.height/C.h]};
+const spot=e=>{const {left,top,width,height}=view.getBoundingClientRect(),C=shown();return[C.x+(e.clientX-left)/width*C.w,C.y+(e.clientY-top)/height*C.h,width/C.w,height/C.h]};
 view.onpointerdown=e=>{
   if(before)return;
   const [x,y,pw,ph]=spot(e);drag=null;
   if(mode=='crop'){
     for(const a of [0,1])for(const b of [0,1])if(Math.hypot((x-box.x-a*box.w)*pw,(y-box.y-b*box.h)*ph)<24)drag={a,b,ax:box.x+(1-a)*box.w,ay:box.y+(1-b)*box.h};
-    if(!drag&&x>box.x&&x<box.x+box.w&&y>box.y&&y<box.y+box.h)drag={dx:x-box.x,dy:y-box.y};
+    const within=Math.max(Math.abs(x-box.x-box.w/2)/box.w,Math.abs(y-box.y-box.h/2)/box.h)<.5;
+    if(within)drag=drag||{dx:x-box.x,dy:y-box.y};
   }else{
     const [W,H]=size(S),g=view.getContext('2d');let hit=-1;
-    S.text.forEach((t,i)=>{const z=t.z*Math.max(W,H);g.font='bold '+z+'px system-ui,sans-serif';if(Math.abs(x-t.x)*W<g.measureText(t.t).width/2+z/4&&Math.abs(y-t.y)*H<z*.7)hit=i});
+    S.text.forEach((t,i)=>{const z=t.z*Math.max(W,H);g.font='bold '+z+'px system-ui,sans-serif';if(Math.max(Math.abs(x-t.x)*W/(g.measureText(t.t).width/2+z/4),Math.abs(y-t.y)*H/(z*.7))<1)hit=i});
     if(hit<0)return;
     pick(hit);drag={t:S.text[hit],dx:x-S.text[hit].x,dy:y-S.text[hit].y};
   }
@@ -229,7 +232,7 @@ view.onpointermove=e=>{
   if(drag.t){drag.t.x=clamp(x-drag.dx,0,1);drag.t.y=clamp(y-drag.dy,0,1)}
   else if('dx' in drag){box.x=clamp(x-drag.dx,0,1-box.w);box.y=clamp(y-drag.dy,0,1-box.h)}
   else{
-    const {a,b,ax,ay}=drag,mw=a?1-ax:ax,mh=b?1-ay:ay,[W,H]=size(S),v=$('ratio').value;
+    const {a,b,ax,ay}=drag,mw=a?1-ax:ax,mh=b?1-ay:ay,[W,H]=size(S),v=el('ratio').value;
     let w=clamp(a?x-ax:ax-x,.03,mw),h=clamp(b?y-ay:ay-y,.03,mh);
     if(v){const [m,n]=v.split(':'),r=m/n*H/W;h=w/r;if(h>mh){h=mh;w=h*r}}
     box={x:a?ax:ax-w,y:b?ay:ay-h,w,h};
@@ -245,8 +248,8 @@ view.onkeydown=e=>{
   else{box.x=clamp(box.x+d[0]*.01,0,1-box.w);box.y=clamp(box.y+d[1]*.01,0,1-box.h)}
   draw();
 };
-$('tools').hidden=true;
-new ResizeObserver(draw).observe($('ed'));
+el('tools').hidden=true;
+new ResizeObserver(draw).observe(el('ed'));
 })()
 </script>
 ```

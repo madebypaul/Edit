@@ -24,7 +24,7 @@ It doesn't edit video, remove objects or backgrounds, or use AI to change photos
 
 ## What it needs
 
-The Claude desktop app. It can't open in a plain terminal window, because there is nowhere to show the editor. There is nothing else to install.
+The Claude desktop app. That's all: the editor needs a chat that can show it.
 
 ## Privacy
 
