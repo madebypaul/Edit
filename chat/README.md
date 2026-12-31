@@ -28,13 +28,13 @@ The Claude desktop app. That's all: the editor needs a chat that can show it.
 
 ## Privacy
 
-Edit has no server and collects no data. Your photo is opened and changed inside the editor, on your device. Claude sees it only if you press **Send to Claude** and then send the message.
+Edit has no server and collects no data. Your photo is opened and changed inside the editor, on your device. Claude sees it only if you press **Send** and then send the message.
 
 ## If something goes wrong
 
 - **The editor doesn't open:** check that you are in the Claude desktop app, then type `/edit` again.
 - **Your photo doesn't open:** use a JPG, PNG or WebP. iPhone HEIC photos may need to be exported as JPG first.
-- **You can't find the saved copy:** look in your Downloads folder for a name ending in `-edited`. If it isn't there, press **Send to Claude**.
+- **You can't find the saved copy:** look in the folder where Claude saves files for a name ending in "edited". If it isn't there, press **Send**.
 
 ## Help
 
