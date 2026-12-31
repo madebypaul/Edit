@@ -74,7 +74,7 @@ Questions or problems? [Open an issue](https://github.com/madebypaul/Edit/issues
 
 ## For developers
 
-The editor in Claude's directory is in `chat/`. AI agents should start with [CLAUDE.md](CLAUDE.md).
+The editor in Claude's directory is in `chat/`. AI agents should start with [AGENTS.md](AGENTS.md).
 
 | File | Job |
 |---|---|

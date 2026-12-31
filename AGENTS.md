@@ -46,7 +46,13 @@ Either plugin, from the folder above it:
 
     claude plugin validate ./<folder> --profile directory
 
-For the chat editor or Draw, put the HTML block in a plain page with a stand-in for `app` and the color variables. Try it in light and dark, wide and narrow, and look at a screenshot.
+Chat editor, on a local page:
+
+    node test/chat-page.mjs
+
+Add `?start={"brightness":15,"ratio":"1:1"}` to the address to open it with settings filled in, as Claude does. The page has no `app`, so Send only shows its error message there.
+
+For Draw, put the HTML block in a plain page with a stand-in for `app` and the color variables. Try both in light and dark, wide and narrow, and look at a screenshot.
 
 ## Getting an update approved
 
