@@ -57,3 +57,7 @@ It doesn't use AI image models, so it can't remove backgrounds or objects. It al
 No packages to install. Run the tests with `node --test test/*.test.mjs`.
 
 The sample photo is by Rachel Michetti (CC0). The Inter font is under the SIL Open Font License, in `app/fonts/OFL.txt`.
+
+## License
+
+[FSL-1.1-MIT](LICENSE). Free to use, change and share, but not to offer in a competing commercial product or service. Each version becomes MIT two years after its release. The sample photo and the Inter font keep their own licenses, above.
