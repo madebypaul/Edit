@@ -1,6 +1,21 @@
 # Edit
 
-A photo and video editor that opens from Claude Code. Type `/edit` and a page opens in your browser. Drop in a file, then edit by hand or tell Claude what you want. Both work on the same file, and the page updates as you go. No file yet? Click **Try the sample photo**.
+[![License: FSL-1.1-MIT](https://img.shields.io/badge/license-FSL--1.1--MIT-c15f3c)](LICENSE)
+
+Edit photos and videos with Claude. There are two versions:
+
+| | Edit | Edit, full version |
+|---|---|---|
+| **Opens** | Right in your Claude chat | On a page in your browser |
+| **Edits** | Photos | Photos and videos |
+| **Get it** | Look for **Edit** in Claude's plugin directory | [Install it](#install) in Claude Code |
+| **Needs** | The Claude desktop app | Claude Code, Node.js and ffmpeg |
+
+The one in the directory has [its own page](chat/README.md). The rest of this page is about the full version.
+
+## The full version
+
+Type `/edit` and a page opens in your browser. Drop in a file, then edit by hand or tell Claude what you want. Both work on the same file, and the page updates as you go. No file yet? Click **Try the sample photo**.
 
 Everything happens on your computer. Nothing is uploaded, and your original file is never changed.
 
@@ -59,6 +74,8 @@ Questions or problems? [Open an issue](https://github.com/madebypaul/Edit/issues
 
 ## For developers
 
+The editor in Claude's directory is in `chat/`. AI agents should start with [CLAUDE.md](CLAUDE.md).
+
 | File | Job |
 |---|---|
 | `skills/edit/SKILL.md` | What Claude reads |
@@ -70,7 +87,7 @@ Questions or problems? [Open an issue](https://github.com/madebypaul/Edit/issues
 | `app/project.mjs` | Versions and undo |
 | `app/web/` | The page |
 
-No packages to install. Run the tests with `node --test test/*.test.mjs`.
+No packages to install. Run the tests with `node --test test/*.test.mjs`. To try the chat editor on a local page, run `node test/chat-page.mjs`.
 
 The sample photo is by Rachel Michetti (CC0). The Inter font is under the SIL Open Font License, in `app/fonts/OFL.txt`.
 
