@@ -22,11 +22,11 @@ Claude opens the editor with those changes ready. They are applied when you open
 
 To save, press **Save**, then right-click the finished photo and choose to save the image.
 
-It doesn't edit video, remove objects or backgrounds, or use AI to change photos.
+It doesn't edit video or use AI to change photos.
 
 ## What it needs
 
-The Claude desktop app. That's all: the editor needs a chat that can show it.
+The Claude desktop app. In a cloud chat, the editor opens as a page beside the chat. That one has more tools, such as filters, drawing and blur, but no Send button.
 
 ## Privacy
 
@@ -36,7 +36,7 @@ Edit has no server and collects no data. Your photo is opened and changed inside
 
 - **The editor doesn't open:** check that you are in the Claude desktop app, then type `/edit` again.
 - **Your photo doesn't open:** use a JPG, PNG or WebP. iPhone HEIC photos may need to be exported as JPG first.
-- **You can't save the photo:** press **Send** to put it in your message box instead.
+- **You can't save the photo:** press **Send**, if you have it, to put it in your message box instead.
 
 ## Help
 
