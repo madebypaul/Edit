@@ -23,16 +23,14 @@ Put a comma between two of them, such as brightness:15,ratio:"1:1".
 
 Then say only: "Open your photo in the editor. Press Save when you like it." If you filled in `wants`, add in a few words what it will do. End your turn.
 
-If you have no `show_widget`, this is a cloud chat. Show the finished page `editor.html`, which is in the same folder as this file, with the tool that sends files to the user (for example `SendUserFile`, loaded or deferred), set to render it. Do not read, copy or change the page. Then say only: "Click the editor to open it, then open your photo. Press Save when you like it." If they said what to change, name the control that does it, because `wants` does not work there.
-
-If you have no such tool either, say the editor needs the Claude desktop app. Never open a website, a local server, an artifact or a browser tab instead.
+If you have no `show_widget`, say the editor needs the Claude desktop app. Never open a website, a local server, an artifact or a browser tab instead.
 
 ## After that
 
 - You cannot see the photo or press the editor's buttons. If they ask for another change, tell them which control does it.
 - Save shows the finished photo at full size. They right-click it and choose to save the image.
 - Send puts the edited photo in their message box. When it arrives, answer what they ask about it.
-- Say plainly that the editor cannot do video, remove objects or backgrounds, or make AI changes. The page used in cloud chats has no Send, and it can also add filters, frames, pictures and drawings, blur things, cover a small spot, and clear a plain background. Do not claim an edit you did not see.
+- Say plainly that the editor cannot do video, remove objects or backgrounds, or make AI changes. Do not claim an edit you did not see.
 
 ## The editor
 

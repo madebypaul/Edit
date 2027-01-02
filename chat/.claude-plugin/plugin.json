@@ -1,8 +1,9 @@
 {
   "name": "edit",
   "displayName": "Edit",
-  "version": "0.1.5",
-  "description": "A simple photo editor that opens inside your Claude chat. Crop, turn, adjust the light and color, add text, and save a copy.",
+  "version": "0.1.6",
+  "description": "A photo editor inside your Claude chat. Say what you want, like brighter and cropped square, and it opens with that ready. Crop, turn, adjust light and color, add text, then save a copy. Your original is never changed.",
   "author": { "name": "madebypaul", "url": "https://github.com/madebypaul" },
-  "license": "FSL-1.1-MIT"
+  "license": "FSL-1.1-MIT",
+  "keywords": ["photo", "image", "crop", "brightness", "color", "photo editor"]
 }
