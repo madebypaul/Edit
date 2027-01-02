@@ -1,0 +1,6 @@
+import {start} from './open.mjs';let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x)};
+const {b,p,errs,open,say,drag}=await start({phone:1});await open('canoe.jpg');let t=Date.now();await say('remove the background');console.log('phone model',Date.now()-t);const S=()=>p.evaluate(()=>JSON.parse(JSON.stringify(__edit.S())));ok('cut',(await S()).cut);await p.screenshot({path:'shots/c1.png'});
+const area=()=>p.evaluate(()=>{const m=__edit.pics[__edit.S().cut],d=m.getContext('2d').getImageData(0,0,m.width,m.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i];return n/255/m.width/m.height});const a0=await area();ok('sane area',a0>.1&&a0<.35,a0.toFixed(3));
+await p.click('#panel >> text=Rub out');await drag([[-100,-100],[100,100]]);const a1=await area();ok('rub out',a1<a0);await p.click('#undo');ok('undo rub',Math.abs(await area()-a0)<1e-6);await p.click('#panel >> text=Bring back');await drag([[-700,-400],[-500,-400]]);ok('bring back',await area()>a0);
+await say('make the background sky blue');ok('blue',(await S()).back==='color');await p.screenshot({path:'shots/c2.png'});await p.click('#savebtn');await p.waitForTimeout(150);await p.click('#save >> text=Close');
+ok('no errors',!errs.length,errs.join('|'));await b.close();console.log(bad,'bad');

@@ -1,0 +1,4 @@
+import http from 'http';import fs from 'fs';import path from 'path';
+const R=new URL('./public',import.meta.url).pathname,T={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',wasm:'application/wasm',woff2:'font/woff2',txt:'text/plain',webmanifest:'application/manifest+json'};
+const H=fs.readFileSync(R+'/_headers','utf8').split('\n').slice(1,6).map(l=>{const i=l.indexOf(':');return[l.slice(0,i).trim(),l.slice(i+1).trim()]});
+http.createServer((q,s)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';if(p==='/draw')p='/draw.html';const f=path.join(R,p);if(!f.startsWith(R)||!fs.existsSync(f)){s.writeHead(404);return s.end()}for(const[a,b]of H)s.setHeader(a,b);s.setHeader('Content-Type',T[f.split('.').pop()]||'application/octet-stream');fs.createReadStream(f).pipe(s)}).listen(8099);

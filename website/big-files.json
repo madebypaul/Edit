@@ -1,0 +1,19 @@
+{
+ "lib/ort-wasm-simd-threaded.mjs": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
+ "lib/ort-wasm-simd-threaded.wasm": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+ "lib/ort.wasm.min.mjs": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234",
+ "models/cut1.0": "70ce5ba4520505c0a66f8c8809649f3b0b4e6bfe5efd32cddb9495c0fcb2c8c2",
+ "models/cut1.1": "cfd86ff24eacb5dcf3448a393b70b435a3e5386fe0a3370fcc0bf03316b20137",
+ "models/cut1.2": "52299ec5748055cb268782b9452bf74e4c7b45823ae0e3d7b26939a9edfa529d",
+ "models/cut1.3": "bbc901a901af92d781479d6cada4496f2ffb3810f6157bd7ed0390e779069842",
+ "models/cut1.4": "d911eeedc0a462cf81552c8ae8adab901c85083139a0d2cd5ca5f14322bcbd5b",
+ "models/cut1.5": "5df3a9233da7f15d089aa8897d7237e4f1aad78c9b8b36517d9db9cbdf14d0cc",
+ "models/erase1.0": "909239bf2d67837a8960942c27811c5ba3c7d32886df3398145836fef30ee439",
+ "models/erase1.1": "eee52d6bd63d4bc6cd9aa701c81f62cb325b1e93c2f3430a0e881e6a94ea16c6",
+ "models/erase1.2": "2e6d94a0da69d0311afb70aaa4e1b3dfd7c441abc1f155a44ce9a998d36a96c0",
+ "models/lite1.0": "3716a2ce46308fdaa3ce5f445e79177c90655a86dc9afcd6a54d4c8f934d59a3",
+ "models/lite1.1": "9ecfaccec34d8d2f13cbe4b75109caece8478caeb9c2113a34fd99ac10d38cf5",
+ "models/lite1.2": "d05958548753a3d2d57e01358ae7bd2da4fca380223ed449a84ddd6812296a54",
+ "models/lite1.3": "39db9c1b003159f1d3b673ad6ab4c9eca94f1c42a1b7342c3dad9ee42e94dd47",
+ "models/lite1.4": "ab069db30d49059ffd1b72de9eda5ef75ec0d247c7163213b3eb2eb88aa20710"
+}
