@@ -65,6 +65,7 @@ export const understand = input => {
   eat(/\b(?:straighten|tilt)(?: it)?(?: by)? ?(-?\d+(?:\.\d+)?)?/, m => add('tilt', m[1] ? `Straighten by ${m[1]}°` : 'Straighten', m[1] ? +m[1] : null));
   eat(/\b(?:erase|remove|delete|get rid of|heal|clean up)\b[^,]*/, () => add('tool', 'Pick up the eraser', 'erase'));
   eat(/\b(?:blur|hide|censor|pixelate|cover)\b[^,]*/, m => add('tool', 'Pick up the blur brush', /pixel|censor/.test(m[0]) ? 'pixels' : 'blur'));
+  eat(/\b(?:light brush|dodge|burn|(?:brighten|lighten|darken) (?:just |only )?(?:a |one |this |some |that )?(?:part|area|spot|bit)s?)\b[^,]*/, () => add('tool', 'Pick up the light brush', 'light'));
   eat(W('draw|sketch|arrow|circle|highlight(?:er)?'), m => add('tool', 'Pick up the pen', 'draw'));
   eat(W('add (?:a )?(?:logo|picture|photo|image|sticker)|logo|sticker'), () => add('pic', 'Add a picture'));
 

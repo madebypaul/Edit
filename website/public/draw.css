@@ -1,0 +1,55 @@
+@font-face{font-family:"Instrument Sans";src:url(/fonts/sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light dark;--ground:#fff;--paper:#f6f5f3;--ink:#141414;--dim:#62625f;--edge:#e2e2e0;--hot:#e8400f;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--ground:#161616;--paper:#222221;--ink:#f3f3f1;--dim:#a3a39f;--edge:#323230;--hot:#ff5a2b;--on:#160500}}
+html{-webkit-text-size-adjust:100%}
+body{font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif;margin:0;background:var(--ground);color:var(--ink);-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:20px;height:60px;padding:0 20px}
+header a{color:inherit;text-decoration:none;font-weight:500}
+#home{font-weight:650;font-size:21px;letter-spacing:-.02em}
+#home b{color:var(--hot);font-weight:700;margin-right:2px}
+header .other{margin-left:auto;color:var(--dim)}
+header .other:hover{color:var(--ink)}
+main{padding:0 12px 40px}
+.top{max-width:760px;margin:0 auto 14px;text-align:center}
+h1{font-size:clamp(24px,3.4vw,38px);line-height:1.08;letter-spacing:-.03em;font-weight:650;margin:4px 0 6px;text-wrap:balance}
+.top p{margin:0;color:var(--dim)}
+.about{max-width:960px;margin:48px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.about h2{font-size:19px;letter-spacing:-.02em;margin:0 0 6px;font-weight:620}
+.about p{margin:0;color:var(--dim)}
+footer{max-width:960px;margin:48px auto 0;border-top:1px solid var(--edge);padding-top:20px;color:var(--dim);font-size:14px}
+#pad #copy{background:var(--hot);color:var(--on);font-weight:600}
+@media (max-width:700px){.about{grid-template-columns:minmax(0,1fr);gap:22px}}
+[hidden]{display:none!important}
+.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pad{max-width:var(--wide,760px);margin:auto;border:1px solid var(--edge);border-radius:16px;overflow:clip;accent-color:var(--hot)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;padding:6px}
+.row+#page{border-top:1px solid var(--edge)}
+#ask-row{border-top:1px solid var(--edge)}
+#pad button,#ask-words button{height:36px;min-width:34px;padding:0 7px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+#pad svg{display:block;width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#pad button:hover{background:#8882}
+#pad button[aria-pressed=true]{background:#8884}
+#pad button:disabled{opacity:.4;cursor:default}
+#pad :focus-visible,#ask-words :focus-visible{outline:2px solid var(--hot)}
+#color{width:34px;height:34px;padding:3px;border:0;background:none;cursor:pointer}
+#size{width:70px}
+#page{position:relative;background:var(--paper) radial-gradient(#8884 1px,#0000 1.5px) 0 0/16px 16px}
+#art,#top{display:block;width:100%;height:100%}
+#art{touch-action:none;outline-offset:-2px}
+#art.off{touch-action:auto}
+#art.over{outline:2px solid var(--hot)}
+#top{position:absolute;inset:0;pointer-events:none}
+#words{position:absolute;box-sizing:content-box;margin:0;padding:0;border:0;outline:1px dashed var(--hot);outline-offset:3px;border-radius:2px;background:#0000;resize:none;overflow:hidden;white-space:pre;field-sizing:content}
+#words.note{padding:4px 8px;background:#fff;color:#222;outline:2px solid var(--hot);outline-offset:0;border-radius:8px}
+#chosen{position:absolute;display:flex;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:12px;background:var(--ground);box-shadow:0 2px 10px #0003}
+#ask{flex:1;min-width:130px;height:34px;box-sizing:border-box;padding:0 10px;border:1px solid var(--edge);border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px}
+#pad #go,#ask-words .main{background:var(--hot);color:var(--on)}
+#ask-words{max-width:420px;margin:12px auto 0;padding:12px;border:1px solid var(--edge);border-radius:16px}
+#ask-words p{margin:0 0 8px}
+#ask-words label{display:flex;gap:10px;align-items:center;margin:8px 0}
+#ask-words canvas{flex:none;width:130px;height:56px;border-radius:8px;background:var(--paper)}
+#ask-words input{flex:1;min-width:0;height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--edge);border-radius:10px;background:none;color:inherit;font:inherit}
+#note{text-align:center;font-size:13px;margin:8px 0 0;min-height:20px}
+#pad #ask-row button{padding:0 12px}
+@media (pointer:coarse){#pad button,#ask-words button{height:44px;min-width:42px;padding:0 8px}#ask,#ask-words input{height:44px;font-size:16px}#color{width:40px;height:40px}}
+@media (max-width:560px){#ask{flex-basis:55%}#size{width:56px}}

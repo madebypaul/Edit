@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>edit</title>
+<style>
+:root{color-scheme:light dark;--surface-1:light-dark(#f3f2ee,#262624)}
+body{font:16px/1.7 system-ui,sans-serif;margin:0 auto;padding:12px;max-width:820px;background:light-dark(#fff,#1a1a19);color:light-dark(#222,#eee)}
+button{height:34px;padding:0 12px;border:.5px solid #8889;border-radius:8px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+input[type=text],select{height:34px;background:none;color:inherit;border:.5px solid #8889;border-radius:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ti svg{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#ed #main{grid-template-columns:repeat(10,minmax(0,1fr))}
+@media (max-width:640px){#ed #main{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#ed [data-a=send],#ed [data-a=grow]{display:none}
+.can-grow #ed [data-a=grow],.can-send #ed [data-a=send]{display:inline-block}
+#ed #looks{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:6px;scrollbar-width:thin}
+#looks button{flex:0 0 76px}
+#info{font-size:12px;opacity:.55;margin:4px 0 0}
+:root{accent-color:#c15f3c}
+@media (pointer:coarse){button,input[type=text],select{min-height:44px}#ed [type=range]{height:44px}}
+</style>
+</head>
+<body>
+<h2 class="sr-only">Photo editor. Open a photo, change it, then save a copy.</h2>
+<style>
+#ed [hidden]{display:none!important}
+#stage{display:grid;place-items:center;min-height:220px;background:var(--surface-1);border-radius:12px;overflow:hidden}
+#stage.over{outline:2px solid #c15f3c}
+#view,#final{display:block;touch-action:none;background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/16px 16px}
+#final{max-width:100%;max-height:var(--tall,440px)}
+#ed .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+#ed label,#ed p{font-size:13px;opacity:.7;margin:8px 0 0}
+#ed .row label{margin:0}
+#lights,#looks{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+#ed [type=range]{width:110px}
+#ed #lights input{width:100%}
+#looks{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))!important}
+#looks button{height:auto;padding:4px;font-size:12px;line-height:20px}
+#looks canvas{display:block;width:100%;height:52px;object-fit:cover;border-radius:6px}
+#main{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px!important}
+#main button{height:auto;padding:6px 2px;font-size:12px;line-height:18px}
+#main i{display:block;font-size:20px}
+#ed #pick{display:inline-block;padding:6px 14px;border:1px solid #8888;border-radius:8px;font-size:14px;opacity:1;cursor:pointer}
+#file:focus-visible+#stage{outline:2px solid #c15f3c}
+#ed [aria-pressed=true]{background:#8883}
+#ed [type=color]{width:40px}
+#ed [data-a=save]{background:#c15f3c;color:#fff}
+</style>
+<div id="ed">
+<input type="file" id="file" class="sr-only" accept="image/*" aria-label="Open a photo">
+<div id="stage"><div id="empty" style="text-align:center;padding:1rem"><label for="file" id="pick"><i class="ti ti-photo" aria-hidden="true"></i> Open a photo</label><p>or drop one here</p></div><canvas id="view" tabindex="0" role="img" aria-label="Your photo" hidden></canvas><img id="final" alt="Your finished photo" hidden></div>
+<div id="tools" hidden>
+<div class="row" id="main"></div>
+<div class="row" id="looks"></div>
+<div class="row" id="muchrow" hidden><label for="much">Strength</label><input id="much" type="range" min="0" max="100" value="100" style="flex:1;max-width:280px"></div>
+<div class="row" id="lights"></div>
+<div class="row" id="croprow"><select id="ratio" aria-label="Shape"><option value="">Any shape</option><option value="1:1">Square 1:1</option><option value="4:5">Instagram post 4:5</option><option value="3:4">Instagram tall 3:4</option><option value="9:16">Story or TikTok 9:16</option><option value="16:9">YouTube 16:9</option><option value="3:2">Print 3:2</option></select><label for="tilt">Straighten</label><input id="tilt" type="range" min="-20" max="20" step=".5" value="0"><button data-a="turn">Turn</button><button data-a="flip">Flip</button><button data-a="whole">Whole photo</button></div>
+<div class="row" id="textrow"><input id="words" type="text" aria-label="Words" style="flex:1;min-width:120px"><input id="ink" type="color" aria-label="Text color"><label for="big">Size</label><input id="big" type="range" min="1" max="40"><select id="face" aria-label="Font"><option>Clean</option><option>Classic</option><option>Poster</option><option>Marker</option><option>Typed</option></select><select id="trim" aria-label="Text style"><option>Outline</option><option>Plain</option><option>Label</option></select><button data-a="textoff">Remove</button></div>
+<div class="row" id="framerow"><select id="fit" aria-label="Frame shape"><option value="">Photo shape</option><option value="1:1">Square 1:1</option><option value="4:5">Instagram post 4:5</option><option value="3:4">Instagram tall 3:4</option><option value="9:16">Story or TikTok 9:16</option><option value="16:9">YouTube 16:9</option></select><label for="rim">Border</label><input id="rim" type="range" min="0" max="25" value="0"><select id="back" aria-label="Background"><option>Clear</option><option>Blur</option><option>Color</option></select><input id="paper" type="color" aria-label="Background color"></div>
+<div class="row" id="penrow"><select id="tool" aria-label="Tool"><option>Pen</option><option>Line</option><option>Arrow</option><option>Box</option><option>Circle</option></select><input id="hue" type="color" value="#f04444" aria-label="Pen color"><label for="wide">Size</label><input id="wide" type="range" min="1" max="20" value="5"></div>
+<div class="row" id="ends"></div>
+</div>
+<p id="note" aria-live="polite" style="min-height:20px"></p>
+<p id="info"></p>
+</div>
+<script>
+// Talks to Claude around this page: what it allows, its colors, saving and full screen.
+const app = (() => {
+  const waiting = new Map(), can = {save: false, send: false, see: false, grow: false}, wants = {};
+  const names = {look: 'look', brightness: 'brightness', contrast: 'contrast', color: 'color', warmth: 'warmth', highlights: 'highlights', shadows: 'shadows', sharpness: 'sharpness', detail: 'detail', edges: 'edges', ratio: 'ratio', turn: 'turn', flip: 'flip', text: 'text'};
+  var id = 0, mode = 'inline', started = performance.now();
+  const post = m => parent.postMessage(Object.assign({jsonrpc: '2.0'}, m), '*');
+  const ask = (method, params, wait) => new Promise((done, fail) => {
+    const n = ++id;
+    waiting.set(n, [done, fail]);
+    post({id: n, method, params});
+    if (wait) setTimeout(() => { if (waiting.delete(n)) fail(new Error('No answer')); }, wait);
+  });
+  const context = c => {
+    const root = document.documentElement, pad = c.safeAreaInsets;
+    if (c.theme) root.style.colorScheme = c.theme;
+    const looks = c.styles && c.styles.variables || {};
+    for (const k in looks) if (k.startsWith('--') && looks[k]) root.style.setProperty(k, looks[k]);
+    if (pad) document.body.style.padding = ['top', 'right', 'bottom', 'left'].map(s => 12 + (pad[s] || 0) + 'px').join(' ');
+    if (c.displayMode) { mode = c.displayMode; requestAnimationFrame(() => self.changed(mode == 'fullscreen')); }
+  };
+  const size = () => { if (mode == 'inline') post({method: 'ui/notifications/size-changed', params: {height: Math.ceil(document.body.getBoundingClientRect().height)}}); };
+  addEventListener('message', e => {
+    const m = e.data;
+    if (e.source != parent || !m || m.jsonrpc != '2.0') return;
+    if (!m.method) {
+      const w = waiting.get(m.id);
+      waiting.delete(m.id);
+      if (w) m.error ? w[1](new Error(m.error.message)) : w[0](m.result);
+      return;
+    }
+    if (m.method == 'ui/notifications/tool-input') for (const k in names) if (k in (m.params.arguments || {})) wants[k] = m.params.arguments[k];
+    if (m.method == 'ui/notifications/host-context-changed') context(m.params || {});
+    if (m.id !== undefined) post(m.method == 'ping' || m.method == 'ui/resource-teardown' ? {id: m.id, result: {}} : {id: m.id, error: {code: -32601, message: 'Not supported'}});
+  });
+  const base64 = b => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result.split(',')[1]); r.onerror = fail; r.readAsDataURL(b); });
+  const self = {
+    can, wants, changed: () => {}, ready: () => {},
+    grow: async () => context({displayMode: (await ask('ui/request-display-mode', {mode: mode == 'fullscreen' ? 'inline' : 'fullscreen'}, 8000)).mode}),
+    save: async (b, name) => !(await ask('ui/download-file', {contents: [{type: 'resource', resource: {uri: 'file:///' + name, mimeType: b.type, blob: await base64(b)}}]})).isError,
+    say: async text => {
+      const r = await ask('ui/message', {role: 'user', content: [{type: 'text', text}]}, 60000);
+      if (r && r.isError) throw new Error('Refused');
+    },
+    see: async make => self.show(await make(), 'The drawing the user made.'),
+    show: async (b, about) => {
+      const r = await ask('ui/update-model-context', {content: [{type: 'text', text: about}, {type: 'image', mimeType: b.type, data: await base64(b)}]}, 20000);
+      if (r && r.isError) throw new Error('Refused');
+    }
+  };
+  const start = async () => {
+    const r = await ask('ui/initialize', {appInfo: {name: 'editing-tool', version: '0.1.0'}, appCapabilities: {availableDisplayModes: ['inline', 'fullscreen']}, protocolVersion: '2026-01-26'});
+    const h = r.hostCapabilities || {}, c = r.hostContext || {}, back = h.updateModelContext;
+    can.save = Boolean(h.downloadFile);
+    can.send = can.see = Boolean(back && back.image);
+    can.grow = (c.availableDisplayModes || []).includes('fullscreen');
+    for (const k of ['grow', 'send']) document.documentElement.classList.toggle('can-' + k, can[k]);
+    self.ready(c.toolInfo && c.toolInfo.id !== undefined ? String(c.toolInfo.id) : '');
+    context(c);
+    post({method: 'ui/notifications/initialized', params: {}});
+    new ResizeObserver(size).observe(document.body);
+    size();
+    const info = document.getElementById('info');
+    if (info) info.textContent = 'Test copy. Real save: ' + (can.save ? 'yes' : 'no') + '. Picture back to Claude: ' + (can.send ? 'yes' : 'no') + '. Full screen: ' + (can.grow ? 'yes' : 'no') + '. Place: ' + (c.platform || 'unknown') + '. Ready in ' + Math.round(performance.now() - started) + ' ms.';
+  };
+  if (parent != window) addEventListener('DOMContentLoaded', () => start().catch(() => {}));
+  return self;
+})();
+</script>
+<script>
+const light=(()=>{
+// Light and color, worked out on the graphics chip so sliders stay smooth.
+const TONES = {
+  exposure: 'Brightness', contrast: 'Contrast', highlights: 'Highlights', shadows: 'Shadows',
+  warmth: 'Warmth', tint: 'Tint', color: 'Color', vibrance: 'Vibrance',
+  clarity: 'Clarity', sharp: 'Sharpness', fade: 'Fade', grain: 'Grain', edges: 'Edges',
+};
+const flat = () => Object.fromEntries(Object.keys(TONES).map(k => [k, 0]));
+
+// Each look is a set of slider values plus a color for the dark parts (lo) and the bright parts (hi).
+const LOOKS = {
+  Original: {},
+  Auto: {},
+  Vivid: { contrast: 14, color: 18, vibrance: 30, clarity: 12, sharp: 10 },
+  Golden: { exposure: 5, warmth: 34, contrast: 8, color: 8, highlights: -10, hi: [12, 6, -8] },
+  Warm: { exposure: 3, warmth: 26, contrast: 5, color: 8 },
+  Cool: { warmth: -26, contrast: 8, tint: 3 },
+  Film: { contrast: 12, fade: 28, color: -10, grain: 24, lo: [-4, 4, 10], hi: [10, 5, -8] },
+  Teal: { contrast: 14, color: 6, lo: [-16, 4, 14], hi: [16, 4, -14] },
+  Soft: { exposure: 8, contrast: -20, shadows: 22, color: -8, warmth: 6, clarity: -18 },
+  Matte: { contrast: -8, fade: 46, color: -18, shadows: 10 },
+  Drama: { contrast: 22, clarity: 32, color: -18, highlights: -14, shadows: 10, edges: 42 },
+  Night: { exposure: -14, contrast: 18, warmth: -20, color: -8, edges: 34, lo: [-6, 0, 14] },
+  Retro: { warmth: 20, fade: 34, color: -14, grain: 18, edges: 22, lo: [10, -2, 12], hi: [8, 8, -14] },
+  Mono: { color: -100, contrast: 12, clarity: 8 },
+  Noir: { color: -100, contrast: 42, clarity: 26, edges: 46, grain: 20 },
+  Sepia: { color: -100, contrast: 2, fade: 14, edges: 18, lo: [12, 2, -12], hi: [16, 6, -20] },
+};
+
+const VERT = `#version 300 es
+in vec2 p; out vec2 uv;
+void main(){ uv = p*.5+.5; uv.y = 1.-uv.y; gl_Position = vec4(p,0.,1.); }`;
+
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 uv; out vec4 o;
+uniform sampler2D t, soft; uniform vec2 px, res, off; uniform vec4 box, part; uniform float unit, ground;
+uniform float exposure, contrast, highlights, shadows, warmth, tint, color, vibrance, clarity, sharp, fade, grain, edges;
+uniform vec3 lo, hi;
+const vec3 L = vec3(.299,.587,.114);
+float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float at(vec2 d){ vec4 s = texture(t, uv+d*px); return dot(s.a > .5 ? s.rgb : texture(t, uv).rgb, L); }
+vec3 open(vec3 c){ return mix(c/12.92, pow((max(c,0.)+.055)/1.055, vec3(2.4)), step(.04045,c)); }
+vec3 shut(vec3 c){ return mix(c*12.92, 1.055*pow(max(c,0.), vec3(1./2.4))-.055, step(.0031308,c)); }
+vec3 lab(vec3 c){
+  vec3 m = pow(max(mat3(.4122214708,.2119034982,.0883024619,.5363325363,.6806995451,.2817188376,.0514459929,.1073969566,.6299787005)*c, 0.), vec3(1./3.));
+  return mat3(.2104542553,1.9779984951,.0259040371,.793617785,-2.428592205,.7827717662,-.0040720468,.4505937099,-.808675766)*m;
+}
+vec3 rgb(vec3 c){
+  vec3 m = mat3(1.,1.,1.,.3963377774,-.1055613458,-.0894841775,.2158037573,-.0638541728,-1.291485548)*c;
+  return mat3(4.0767416621,-1.2684380046,-.0041960863,-3.3077115913,2.6097574011,-.7034186147,.2309699292,-.3413193965,1.707614701)*(m*m*m);
+}
+void main(){
+  vec4 s = texture(t, uv); vec3 c = s.rgb;
+  if (s.a == 0.) { o = s; return; }
+  float l = dot(c,L), base = l, fine = 0.;
+  // The photo's large light and dark areas, without its detail. Light changes go here, so detail survives.
+  if (ground > 0.) { vec2 k = texture(soft, part.xy+uv*part.zw).rg; base = clamp(k.r*l+k.g, 0., 1.); }
+  if (sharp != 0.) {
+    float r = max(1., unit/1500.), e = l-(at(vec2(r,0.))+at(vec2(-r,0.))+at(vec2(0.,r))+at(vec2(0.,-r)))*.25;
+    fine += (sharp > 0. ? e*smoothstep(.002,.014,abs(e))*sharp*2.6 : e*sharp)*min(1., unit/1100.);
+  }
+  if (clarity != 0.) fine += (l-base)*clarity*(clarity > 0. ? 1.1 : .75)*smoothstep(0.,.2,l)*(1.-smoothstep(.8,1.,l));
+  float b = base, u = 1.-base;
+  b += shadows > 0. ? shadows*2.1*base*u*u*u : shadows*.85*base*u*u;
+  b += highlights > 0. ? highlights*.85*u*base*base : highlights*.2*smoothstep(.35,1.,base);
+  float m = max(0., l+b-base+fine);
+  c = l > .004 ? mix(c+(m-l), c*(m/l), .65*smoothstep(.0,.12,l)) : c+(m-l);
+  if (exposure != 0.) {
+    vec3 e = open(clamp(c,0.,1.))*exp2(exposure*1.9);
+    if (exposure > 0.) {
+      float top = max(e.r,max(e.g,e.b)), from = mix(1., .55, min(1., exposure*2.)), to = top <= from ? top : from+(1.-from)*(1.-exp(-(top-from)/(1.-from+.0001)));
+      vec3 each = mix(e, from+(1.-from)*(1.-exp(-(e-from)/(1.-from+.0001))), step(from, e));
+      e = mix(e*(to/max(top,.0001)), each, .45);
+    }
+    c = shut(e);
+  }
+  if (contrast > 0.) { vec3 x = clamp(c,0.,1.); float p = 1.+contrast*.95; c = mix(.5*pow(2.*x,vec3(p)), 1.-.5*pow(2.-2.*x,vec3(p)), step(.5,x)); }
+  else c = (c-.5)*(1.+contrast*.75)+.5;
+  if (warmth != 0. || tint != 0.) {
+    float was = dot(c,L); vec3 w = max(c,0.)*exp2(vec3(.34*warmth+.1*tint, .03*warmth-.16*tint, -.5*warmth+.12*tint));
+    c = w*clamp(was/max(dot(w,L),.001), .7, 1.4);
+  }
+  if (color != 0. || vibrance != 0.) {
+    vec3 k = lab(open(clamp(c,0.,1.))); float chroma = length(k.yz), hue = atan(k.z,k.y);
+    float skin = smoothstep(.45,.0,abs(hue-.95))*smoothstep(.02,.05,chroma);
+    k.yz *= max(0., (1.+color)*(1.+vibrance*(vibrance > 0. ? (1.-smoothstep(.02,.24,chroma))*(1.-.6*skin) : 1.)));
+    c = shut(rgb(k));
+  }
+  c = clamp(c,0.,1.); u = dot(c,L);
+  c += lo*(1.-u)*(1.-u)+hi*u*u;
+  c = c*(1.-fade*.32)+fade*.17;
+  vec2 q = uv*res;
+  if (grain != 0.) { vec2 g = (q-off)/max(1.,unit/1100.); c += (noise(g)+noise(g*1.9+7.)-1.)*grain*.34*(.35+2.6*u*(1.-u)); }
+  if (edges != 0.) {
+    vec2 e = (q-box.xy-box.zw*.5)/(box.zw*.5);
+    float v = smoothstep(.45,1.45,length(e));
+    c = edges > 0. ? c*(1.-v*edges) : c+(1.-c)*v*-edges;
+  }
+  c += (hash(q)-hash(q+3.7))*.5/255.;
+  o = vec4(clamp(c,0.,1.), s.a);
+}`;
+
+// Splits brightness into large areas and detail on a small copy: base = a * light + b at every spot.
+const split = (cv, unit) => {
+  const k = Math.min(1, 256 / Math.max(cv.width, cv.height)), w = Math.max(2, Math.round(cv.width * k)), h = Math.max(2, Math.round(cv.height * k)), n = w * h;
+  const small = document.createElement('canvas'); small.width = w; small.height = h;
+  const g = small.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, r = Math.max(1, Math.round(unit * w / cv.width / 30)), one = new Float32Array(n), two = new Float32Array(n), much = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const l = (.299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]) / 255; much[i] = d[i * 4 + 3] > 127 ? 1 : .0001; one[i] = l * much[i]; two[i] = l * l * much[i]; }
+  const mean = src => {
+    const mid = new Float32Array(n), out = new Float32Array(n);
+    for (let y = 0; y < h; y++) { let s = 0; for (let x = -r; x < w; x++) { if (x + r < w) s += src[y * w + x + r]; if (x - r - 1 >= 0) s -= src[y * w + x - r - 1]; if (x >= 0) mid[y * w + x] = s; } }
+    for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y < h; y++) { if (y + r < h) s += mid[(y + r) * w + x]; if (y - r - 1 >= 0) s -= mid[(y - r - 1) * w + x]; if (y >= 0) out[y * w + x] = s; } }
+    return out;
+  };
+  const N = mean(much), M = mean(one), Q = mean(two), A = new Float32Array(n), B = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const m = M[i] / N[i], v = Math.max(0, Q[i] / N[i] - m * m), a = v / (v + .02); A[i] = a * much[i]; B[i] = m * (1 - a) * much[i]; }
+  const a = mean(A), b = mean(B), out = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { out[i * 4] = a[i] / N[i]; out[i * 4 + 1] = b[i] / N[i]; }
+  return { w, h, out };
+};
+
+let gl, prog, loc, tex, base, lost = false;
+const setup = () => {
+  const cv = document.createElement('canvas');
+  gl = cv.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false });
+  if (!gl) return;
+  cv.addEventListener('webglcontextlost', () => { lost = true; });
+  prog = gl.createProgram();
+  for (const [kind, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
+    const s = gl.createShader(kind); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(prog, s);
+  }
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const p = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+  loc = new Proxy({}, { get: (o, k) => o[k] ??= gl.getUniformLocation(prog, k) });
+  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  base = gl.createTexture();
+  for (const one of [base, tex]) {
+    gl.bindTexture(gl.TEXTURE_2D, one);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  gl.uniform1i(loc.t, 0); gl.uniform1i(loc.soft, 1);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  lost = false;
+};
+
+// tone: slider values. box: the crop on this canvas. unit: long side of the photo at this scale. off: where the photo starts.
+const applyTone = (cv, tone, { box, unit, off }) => {
+  const lo = tone.lo || [0, 0, 0], hi = tone.hi || [0, 0, 0];
+  if (!Object.keys(TONES).some(k => tone[k]) && !lo.some(Boolean) && !hi.some(Boolean)) return;
+  if (!gl || lost) setup();
+  if (!gl) throw new Error('This browser has no WebGL 2, so light and color can\'t be changed.');
+  const max = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 4096), pad = Math.ceil(unit / 90) + 2, step = max - 2 * pad;
+  const ground = tone.shadows || tone.highlights || tone.clarity;
+  if (ground) {
+    const { w, h, out } = split(cv, unit);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, base);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, out);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+  }
+  const out = cv.width <= max && cv.height <= max ? null : document.createElement('canvas');
+  if (out) { out.width = cv.width; out.height = cv.height; }
+  const to = (out || cv).getContext('2d'), tile = out ? document.createElement('canvas') : cv;
+  for (let y = 0; y < cv.height; y += out ? step : cv.height) for (let x = 0; x < cv.width; x += out ? step : cv.width) {
+    const X = out ? Math.max(0, x - pad) : 0, Y = out ? Math.max(0, y - pad) : 0;
+    const w = Math.min(cv.width - X, out ? max : cv.width), h = Math.min(cv.height - Y, out ? max : cv.height);
+    if (out) { tile.width = w; tile.height = h; tile.getContext('2d').drawImage(cv, -X, -Y); }
+    if (gl.canvas.width !== w || gl.canvas.height !== h) { gl.canvas.width = w; gl.canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tile);
+    gl.uniform2f(loc.px, 1 / w, 1 / h); gl.uniform2f(loc.res, w, h); gl.uniform2f(loc.off, off[0] - X, off[1] - Y);
+    gl.uniform4f(loc.box, box[0] - X, box[1] - Y, box[2], box[3]); gl.uniform1f(loc.unit, unit);
+    gl.uniform1f(loc.ground, ground ? 1 : 0); gl.uniform4f(loc.part, X / cv.width, Y / cv.height, w / cv.width, h / cv.height);
+    for (const k in TONES) gl.uniform1f(loc[k], (tone[k] || 0) / 100);
+    gl.uniform3f(loc.lo, ...lo.map(v => v / 100)); gl.uniform3f(loc.hi, ...hi.map(v => v / 100));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    to.save(); to.setTransform(1, 0, 0, 1, 0, 0); to.globalCompositeOperation = 'copy';
+    if (out) { to.globalCompositeOperation = 'source-over'; const sx = x - X, sy = y - Y, sw = Math.min(step, cv.width - x), sh = Math.min(step, cv.height - y); to.drawImage(gl.canvas, sx, sy, sw, sh, x, y, sw, sh); }
+    else to.drawImage(gl.canvas, 0, 0);
+    to.restore();
+  }
+  if (out) { const g = cv.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(out, 0, 0); g.restore(); }
+};
+
+// Looks at how dark, light and tinted a small copy is, and picks gentle sliders to balance it.
+const autoTone = cv => {
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, l = [], cast = [0, 0, 0];
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 128) continue;
+    l.push((.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]) / 255);
+    const top = Math.max(d[i], d[i + 1], d[i + 2]);
+    if (top > 20 && top < 245) for (let c = 0; c < 3; c++) cast[c] += (d[i + c] / 255) ** 6;
+  }
+  if (!l.length) return {};
+  l.sort((a, b) => a - b);
+  const q = t => l[Math.floor((l.length - 1) * t)], lim = (v, a, b) => Math.round(Math.min(b, Math.max(a, v)));
+  const mid = q(.5), dark = q(.02), low = q(.15), high = q(.98), spread = high - dark;
+  const wide = Math.max(0, high - .8) * 5, misty = dark > .3 && mid > .55;
+  // A dark photo with bright parts needs its shadows opened. A photo that is dark all over needs more light.
+  const lift = Math.max(0, .46 - mid), down = Math.max(0, mid - .62);
+  const gain = cast.map(v => v ** (1 / 6)), even = (gain[0] + gain[1] + gain[2]) / 3 || 1, red = gain[0] / even - 1, green = gain[1] / even - 1, blue = gain[2] / even - 1;
+  const strong = Math.max(Math.abs(red), Math.abs(green), Math.abs(blue)) > .2;
+  return {
+    exposure: lim(misty ? 0 : lift * 118 * (1 - Math.min(1, wide) * .75) + Math.max(0, .9 - high) * 45 * (mid < .5 ? 1 : 0) - down * 30, -12, 50),
+    contrast: lim((.84 - spread) * (misty ? 18 : 45), 0, misty ? 8 : 22),
+    shadows: lim(Math.max(0, .2 - low) * 110 + lift * 60 * Math.min(1, wide), 0, 48),
+    highlights: lim(misty ? 0 : -(Math.max(0, q(.9) - .8) * 130), -30, 0),
+    warmth: strong ? 0 : lim((blue - red) * 45, -12, 12), tint: strong ? 0 : lim(green * 45, -8, 8),
+    vibrance: 16, clarity: misty ? 4 : 10,
+  };
+};
+return {TONES,LOOKS,applyTone,autoTone};
+})();
+</script>
+<script>
+(()=>{
+const wants=app.wants;
+const el=i=>document.getElementById(i),make=t=>document.createElement(t),view=el('view'),stage=el('stage'),final=el('final');
+const button=(row,a,icon,name)=>{
+  const b=make('button'),i=make('i');
+  b.dataset.a=a;i.className='ti ti-'+icon;i.ariaHidden=true;
+  b.append(icon?i:'',name?' '+name:'');if(!name)b.title=b.ariaLabel=a;
+  el(row).append(b);
+};
+const labels={exposure:'Brightness',contrast:'Contrast',highlights:'Highlights',shadows:'Shadows',color:'Color',warmth:'Warmth',clarity:'Detail',sharp:'Sharpness',edges:'Edges'},bars=Object.keys(labels);
+for(const n of bars){
+  const box=make('div'),name=make('label'),bar=make('input');
+  name.htmlFor=bar.id=n;name.textContent=labels[n];bar.type='range';bar.min=-100;bar.value=0;
+  box.append(name,bar);el('lights').append(box);
+}
+const panels={looks:['looks','wand','Filters'],lights:['lights','adjustments','Adjust'],crop:['croprow','crop','Crop'],frame:['framerow','frame','Frame'],text:['textrow','typography','Text'],pic:['textrow','photo-plus','Picture'],pen:['penrow','pencil','Draw'],blur:['penrow','blur','Blur'],fix:['penrow','bandage','Fix'],cut:['penrow','scissors','Cut out']};
+for(const a in panels)button('main',a,panels[a][1],panels[a][2]);
+for(const r of ['croprow','framerow','textrow','penrow'])button(r,'done','','Done');
+button('ends','save','device-floppy','Save');button('ends','undo','arrow-back-up');button('ends','redo','arrow-forward-up');
+for(const [a,name] of [['send','Send'],['before','Before'],['open','Open another'],['grow','Full screen'],['reset','Start over']])button('ends',a,'',name);
+
+const looks=light.LOOKS,zero=()=>Object.fromEntries(bars.map(k=>[k,0]));
+const whole={x:0,y:0,w:1,h:1};
+const plain={fit:'',rim:0,back:'Clear'};
+const fresh=()=>Object.assign({rot:0,tilt:0,flip:0,crop:Object.assign({},whole),text:[],marks:[],paper:'#ffffff',look:'Original',much:100},plain,zero());
+var img,kind,seen,S=fresh(),past=[],now=0,mode='looks',sel=null,before=false,box,drag,loading=0,tall=440,made=0,adding=false;
+const pics=[];
+const note=t=>{el('note').textContent=t};
+const size=q=>{const [W,H]=Math.abs(q.rot-2)==1?[img.height,img.width]:[img.width,img.height];return[W,H,Math.max(W,H)]};
+const clamp=(v,a,z)=>Math.min(z,Math.max(a,v));
+const cropping=()=>before?false:mode=='crop';
+const painting=()=>panels[mode][0]=='penrow';
+// The crop plus any frame around it.
+const outer=q=>{
+  const C=q.crop,[W,H]=size(q),edge=q.rim/50*Math.max(C.w*W,C.h*H),[a,b]=q.fit.split(':');
+  var w=C.w*W+edge,h=C.h*H+edge;
+  if(b){if(w/h<a/b)w=h*a/b;else h=w*b/a}
+  return{x:C.x+(C.w-w/W)/2,y:C.y+(C.h-h/H)/2,w:w/W,h:h/H};
+};
+const shown=()=>before?whole:mode=='crop'?whole:outer(S);
+panels.mark=['textrow'];
+const rad=t=>t*Math.PI/180;
+const zoom=q=>{const [W,H,long]=size(q),a=rad(Math.abs(q.tilt));return Math.cos(a)+Math.sin(a)*long/Math.min(W,H)};
+const spin=([x,y],t)=>{const a=rad(t),c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
+// Turns a point on the straightened photo into a point on the photo itself, or back.
+const level=([x,y],back)=>{
+  const [W,H]=size(S),z=back?zoom(S):1/zoom(S),[X,Y]=spin([(x-.5)*W*z,(y-.5)*H*z],back?S.tilt:-S.tilt);
+  return[.5+X/W,.5+Y/H].map(v=>+v.toFixed(4));
+};
+// Works out the Auto look from how dark, light and tinted the photo is, and whether it has see-through parts.
+const balance=()=>{
+  const cv=make('canvas'),d=paint(cv,fresh(),whole,200/Math.max(img.width,img.height)).getImageData(0,0,cv.width,cv.height).data;
+  looks.Auto=light.autoTone(cv);
+  for(var i=3;i<d.length;i+=4)if(d[i]<250)return true;
+};
+const toned=q=>{
+  const L=looks[q.look]||{},t=q.much/100,out={};
+  for(const k in light.TONES)out[k]=clamp((L[k]||0)*t+(q[k]||0),-100,100);
+  for(const k of ['lo','hi'])if(L[k])out[k]=L[k].map(v=>v*t);
+  return out;
+};
+// Blurs by shrinking and growing, because Safari leaves canvas filters off.
+const blurred=(from,r)=>{
+  const k=Math.min(1,2/Math.max(r,.01)),w=Math.max(1,Math.round(from.width*k)),h=Math.max(1,Math.round(from.height*k)),a=make('canvas'),c=make('canvas'),x=a.getContext('2d'),y=c.getContext('2d');
+  a.width=c.width=w;a.height=c.height=h;x.imageSmoothingQuality='high';x.drawImage(from,0,0,w,h);
+  for(var n=0;n<3;n++){
+    y.globalCompositeOperation='copy';y.globalAlpha=1;y.drawImage(a,0,0);y.globalCompositeOperation='source-over';
+    var i=1;
+    for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){y.globalAlpha=1/++i;y.drawImage(a,u,v)}
+    x.globalCompositeOperation='copy';x.drawImage(c,0,0);
+  }
+  return a;
+};
+
+// Lines a canvas up with the photo: its middle at 0,0, straightened and at the right size.
+const place=(c,q,C,k)=>{const [W,H]=size(q);c.translate((.5-C.x)*W*k,(.5-C.y)*H*k);c.rotate(rad(q.tilt));c.scale(k*zoom(q),k*zoom(q))};
+const photo=(c,q)=>{if(q.flip)c.scale(-1,1);c.rotate(rad(q.rot*90));c.drawImage(img,-img.width/2,-img.height/2);c.resetTransform()};
+const trace=(c,m)=>{
+  const [W,H,long]=size(S),wide=m.z*long,line=m.p.map(([x,y])=>spin([(x-.5)*W,(y-.5)*H],-m.r)),[x,y]=line[0],[X,Y]=line[line.length-1];
+  c.lineCap=c.lineJoin='round';c.lineWidth=wide;c.strokeStyle=m.tint;c.rotate(rad(m.r));c.beginPath();
+  if(m.tool=='Box')c.rect(x,y,X-x,Y-y);
+  else if(m.tool=='Circle')c.ellipse((x+X)/2,(y+Y)/2,Math.abs(X-x)/2,Math.abs(Y-y)/2,0,0,7);
+  else for(const [x,y] of line)c.lineTo(x,y);
+  if(m.tool=='Arrow')for(const t of [2.6,-2.6]){const a=Math.atan2(Y-y,X-x)+t;c.moveTo(X,Y);c.lineTo(X+Math.cos(a)*wide*4,Y+Math.sin(a)*wide*4)}
+  c.stroke();c.resetTransform();
+};
+// Swaps what is under a stroke for something else, leaving nothing behind.
+const swap=(g,layer,x,y,fill)=>{
+  const c=layer.getContext('2d');
+  g.globalCompositeOperation='destination-out';g.drawImage(layer,x,y);
+  c.globalCompositeOperation='source-in';fill(c);
+  g.globalCompositeOperation='lighter';g.drawImage(layer,x,y);g.globalCompositeOperation='source-over';
+};
+const mend=(g,m)=>{
+  const w=g.canvas.width,h=g.canvas.height,[W,H,long]=size(S),k=w/W,wide=m.z*long*k,layer=make('canvas'),c=layer.getContext('2d');
+  const [[l,r],[t,b]]=[0,1].map(n=>{const a=m.p.map(p=>p[n]*(n?h:w)).sort((a,b)=>a-b);return[Math.floor(a[0]-wide),a[a.length-1]+wide]});
+  layer.width=r-l+1;layer.height=b-t+1;
+  c.translate(w/2-l,h/2-t);c.scale(k,k);trace(c,m);
+  const edge=blurred(layer,wide/12);c.clearRect(0,0,layer.width,layer.height);c.drawImage(edge,0,0,layer.width,layer.height);
+  swap(g,layer,l,t,()=>{
+    c.drawImage(g.canvas,(m.p[0][0]-m.from[0])*w-l,(m.p[0][1]-m.from[1])*h-t);
+    const p=c.getImageData(0,0,layer.width,layer.height);
+    for(var i=0;i<p.data.length;i+=4)if(p.data[i+3])for(const n of [0,1,2])p.data[i+n]+=m.shift[n];
+    c.putImageData(p,0,0);
+  });
+};
+
+// Marks everything joined to the clicked point that has nearly the same color.
+const holes={};
+const hole=(q,m)=>{
+  const marks=q.marks.filter(m=>m.from),key=JSON.stringify([loading,q.rot,q.flip,m.p[0],m.z,marks]);
+  if(holes[key])return holes[key];
+  const cv=holes[key]=make('canvas'),bare=Object.assign(fresh(),{rot:q.rot,flip:q.flip,marks}),g=paint(cv,bare,whole,Math.min(1,1200/size(q)[2]));
+  const w=cv.width,h=cv.height,p=g.getImageData(0,0,w,h),{data:d}=p,out=new Uint8Array(w*h),x=Math.round(clamp(m.p[0][0],0,1)*(w-1)),y=Math.round(clamp(m.p[0][1],0,1)*(h-1));
+  const at=y*w+x,[r,e,b,o]=d.slice(at*4,at*4+4),todo=[at],far=m.z*1200;
+  while(todo.length){
+    const i=todo.pop(),j=i*4;
+    if(out[i])continue;
+    if(Math.abs(d[j]-r)+Math.abs(d[j+1]-e)+Math.abs(d[j+2]-b)+Math.abs(d[j+3]-o)>far)continue;
+    out[i]=1;
+    if(i%w)todo.push(i-1);
+    if(i%w<w-1)todo.push(i+1);
+    if(i>=w)todo.push(i-w);
+    if(i<w*h-w)todo.push(i+w);
+  }
+  for(var i=0;i<out.length;i++)d[i*4+3]=out[i]*255;
+  g.putImageData(p,0,0);
+  return cv;
+};
+// A plain version of the light and color changes, for browsers without WebGL 2.
+const simple=(g,v)=>{
+  const p=g.getImageData(0,0,g.canvas.width,g.canvas.height),{data:d}=p,B=2**(v.exposure/120),K=1+v.contrast/150,A=1+(v.color+v.vibrance/2)/100,T=v.warmth*.3;
+  for(var i=0;i<d.length;i+=4){
+    const r=(d[i]*B-128)*K+128,e=(d[i+1]*B-128)*K+128,b=(d[i+2]*B-128)*K+128,l=.3*r+.59*e+.11*b,u=clamp(l/255,0,1),m=l+1.5*u*(1-u)*(v.shadows*(1-u)+v.highlights*u);
+    d[i]=m+(r-l)*A+T;d[i+1]=m+(e-l)*A;d[i+2]=m+(b-l)*A-T;
+  }
+  g.putImageData(p,0,0);
+};
+const paint=(cv,q,C,k)=>{
+  const [W,H,long]=size(q),g=cv.getContext('2d',{willReadFrequently:true}),w=cv.width=Math.max(1,Math.round(C.w*W*k)),h=cv.height=Math.max(1,Math.round(C.h*H*k)),fixes=q.marks.filter(m=>m.from);
+  g.imageSmoothingQuality='high';place(g,q,C,k);
+  if(fixes.length){
+    const all=make('canvas'),a=all.getContext('2d',{willReadFrequently:true}),K=Math.min(k*zoom(q),cv==view?1600/long:1,Math.sqrt(2e8/W/H));
+    all.width=Math.round(W*K);all.height=Math.round(H*K);
+    a.imageSmoothingQuality='high';a.translate(all.width/2,all.height/2);a.scale(K,K);photo(a,q);
+    for(const m of fixes)mend(a,m);
+    g.drawImage(all,-W/2,-H/2,W,H);g.resetTransform();
+  }else photo(g,q);
+  const v=toned(q);
+  if(Object.values(v).some(n=>n.length||n)){
+    const at={box:[(q.crop.x-C.x)*W*k,(q.crop.y-C.y)*H*k,q.crop.w*W*k,q.crop.h*H*k],unit:long*k,off:[-C.x*W*k,-C.y*H*k]};
+    try{light.applyTone(cv,v,at)}catch(e){simple(g,v)}
+  }
+  place(g,q,C,k);g.globalCompositeOperation='destination-out';
+  for(const m of q.marks.filter(m=>m.kind=='cut'))for(const cut of [blurred(hole(q,m),1),hole(q,m)])g.drawImage(cut,-W/2,-H/2,W,H);
+  g.resetTransform();g.globalCompositeOperation='source-over';
+  if(q.fit?true:q.rim){
+    g.globalCompositeOperation='destination-in';g.fillStyle='#000';
+    g.fillRect(Math.round((q.crop.x-C.x)*W*k),Math.round((q.crop.y-C.y)*H*k),Math.round(q.crop.w*W*k),Math.round(q.crop.h*H*k));
+  }
+  g.globalCompositeOperation='destination-over';
+  if(q.back=='Color'){g.fillStyle=q.paper;g.fillRect(0,0,w,h)}
+  if(q.back=='Blur'){
+    const small=make('canvas'),pad=Math.max(w,h)*.15,big=Math.max((w+pad)/q.crop.w/W,(h+pad)/q.crop.h/H);
+    paint(small,Object.assign({},q,plain,{text:[],marks:q.marks.filter(m=>m.kind!='cut')}),q.crop,160/long);
+    g.drawImage(blurred(small,Math.max(w,h)*4/big/long),(w-q.crop.w*W*big)/2,(h-q.crop.h*H*big)/2,q.crop.w*W*big,q.crop.h*H*big);
+  }
+  g.globalCompositeOperation='source-over';
+  // Strokes and words go on in the order they were made.
+  for(const t of q.marks.filter(m=>m.kind=='cut'?false:!m.from).concat(q.text).sort((a,b)=>a.n-b.n))t.p?stroke(g,q,C,k,t):word(g,q,C,k,t);
+  return g;
+};
+const stroke=(g,q,C,k,m)=>{
+  const {width:w,height:h}=g.canvas,layer=make('canvas'),c=m.kind=='pen'?g:layer.getContext('2d'),long=size(q)[2]*k,block=Math.max(m.z*long*zoom(q)/2,long/12);
+  if(m.kind!='pen'){layer.width=w;layer.height=h}
+  place(c,q,C,k);trace(c,m);
+  if(m.kind=='fix'){g.globalAlpha=.5;g.drawImage(layer,0,0);g.globalAlpha=1}
+  if(m.kind=='blur'){
+    const tiny=make('canvas'),a=tiny.getContext('2d');
+    tiny.width=Math.ceil(w/block);tiny.height=Math.ceil(h/block);
+    a.imageSmoothingQuality='high';a.drawImage(g.canvas,0,0,tiny.width,tiny.height);
+    swap(g,layer,0,0,()=>c.drawImage(tiny,0,0,w,h));
+  }
+};
+const font=(t,z)=>'bold '+z+'px '+{Clean:'system-ui',Classic:'Georgia,serif',Poster:'Impact,sans-serif',Marker:'Comic Sans MS,cursive',Typed:'monospace'}[t.face];
+const word=(g,q,C,k,t)=>{
+  const [W,H,long]=size(q),z=t.z*long;
+  place(g,q,C,k);g.translate((t.x-.5)*W,(t.y-.5)*H);g.rotate(rad(t.r));
+  const p=pics[t.pic];
+  if(p){if(t.mirror)g.scale(-1,1);g.drawImage(p,-z/2,-z*p.height/p.width/2,z,z*p.height/p.width);g.resetTransform();return}
+  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  g.font=font(t,z);g.lineWidth=z/12;g.strokeStyle='#0006';g.fillStyle=t.tint;
+  if(t.trim=='Label'){
+    const w=g.measureText(t.t).width+z*.7,[r,e,b]=[1,3,5].map(n=>parseInt(t.tint.slice(n,n+2),16));
+    g.beginPath();g.roundRect(-w/2,-z*.7,w,z*1.4,z*.25);g.fill();
+    g.fillStyle=.3*r+.59*e+.11*b>140?'#111':'#fff';
+  }
+  if(t.trim=='Outline')g.strokeText(t.t,0,0);
+  g.fillText(t.t,0,0);g.resetTransform();
+};
+
+// Finds the nearby patch whose surroundings look most like the painted spot's.
+const match=m=>{
+  const cv=make('canvas'),d=paint(cv,Object.assign({},S,zero(),{look:'Original'},plain,{text:[],tilt:0,crop:whole,marks:S.marks.filter(o=>o.from)}),whole,400/size(S)[2]).getImageData(0,0,cv.width,cv.height).data;
+  const w=cv.width,h=cv.height,R=Math.max(2,m.z*200),P=[],ring=[];
+  for(const [x,y] of m.p){
+    const X=x*w,Y=y*h,[a,b]=P.length?P[P.length-1]:[X-.1,Y],n=Math.ceil(Math.hypot(X-a,Y-b)/R);
+    for(var i=1;i<=n;i++)P.push([a+(X-a)*i/n,b+(Y-b)*i/n]);
+  }
+  const away=(x,y,r)=>P.every(([a,b])=>Math.hypot(x-a,y-b)>r),inside=(x,y,r)=>Math.min(x,y,w-1-x,h-1-y)>=(r??0),spot=(x,y)=>(Math.round(y)*w+Math.round(x))*4;
+  for(const [a,b] of P)for(var t=0;t<6.2;t+=.4){
+    const x=a+Math.cos(t)*R*1.35,y=b+Math.sin(t)*R*1.35;
+    if(inside(x,y))if(away(x,y,R*1.25))ring.push([x,y]);
+  }
+  const middle=a=>a.sort((x,y)=>x-y)[a.length>>1];
+  const usual=P.map(([a,b])=>{
+    const near=ring.filter(([x,y])=>Math.hypot(x-a,y-b)<R*2),by=near.length?near:ring;
+    return[0,1,2].map(c=>middle(by.map(([x,y])=>d[spot(x,y)+c])));
+  }),inner=[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].map(([x,y])=>[x*R,y*R]);
+  // Never copy from under a blur.
+  const veil=make('canvas'),v=veil.getContext('2d');veil.width=w;veil.height=h;
+  for(const o of S.marks.filter(o=>o.kind=='blur')){v.translate(w/2,h/2);v.scale(w/size(S)[0],w/size(S)[0]);trace(v,Object.assign({},o,{z:o.z+m.z*1.5}))}
+  const veiled=v.getImageData(0,0,w,h).data;
+  var best=1e9;
+  for(var far=2.4;far<40;far*=1.2)for(var t=0;t<6.2;t+=.2){
+    const X=Math.cos(t)*R*far,Y=Math.sin(t)*R*far;
+    if(!P.every(([a,b])=>inside(a+X,b+Y,R*1.4)?away(a+X,b+Y,R*2.2):false))continue;
+    if(P.some(([a,b])=>veiled[spot(a+X,b+Y)+3]))continue;
+    const pairs=ring.filter(([x,y])=>inside(x+X,y+Y)).map(([x,y])=>[spot(x,y),spot(x+X,y+Y)]),mean=f=>pairs.reduce((n,[i,j])=>n+f(i,j),0)/pairs.length;
+    if(!pairs.length)continue;
+    const shift=[0,1,2].map(c=>clamp(middle(pairs.map(([i,j])=>d[i+c]-d[j+c])),-40,40));
+    var cost=far,odd=0;
+    for(const c of [0,1,2]){
+      cost+=Math.abs(shift[c])*.3+mean((i,j)=>Math.abs(d[i+c]-d[j+c]-shift[c]));
+      P.forEach(([a,b],i)=>{for(const [x,y] of inner)odd=Math.max(odd,Math.abs(d[spot(a+X+x,b+Y+y)+c]+shift[c]-usual[i][c]))});
+    }
+    cost+=odd*.4;
+    if(cost<best){best=cost;m.shift=shift;m.from=[m.p[0][0]+X/w,m.p[0][1]+Y/h]}
+  }
+};
+
+const draw=()=>{
+  if(!img)return;
+  const q=before?fresh():mode=='crop'?Object.assign({},S,plain):S,C=shown(),[W,H]=size(q),w=C.w*W,h=C.h*H,fit=Math.min(stage.clientWidth/w,tall/h,3);
+  if(!final.hidden){final.hidden=true;view.hidden=false;note('')}
+  const k=Math.min(1,fit*devicePixelRatio),g=paint(view,q,C,k);
+  view.style.width=w*fit+'px';view.style.height=h*fit+'px';view.style.cursor=painting()?'crosshair':'';
+  if(sel)if(!before){
+    const [a,b,rw,rh]=reach(sel),u=1/fit/zoom(S);
+    place(g,S,C,k);g.rotate(rad(sel.r));
+    for(const [ink,dash] of [['#000a',[]],['#fff',[5*u,5*u]]]){g.strokeStyle=ink;g.lineWidth=1.5*u;g.setLineDash(dash);g.strokeRect(a-rw,b-rh,2*rw,2*rh)}
+    g.setLineDash([]);g.resetTransform();
+  }
+  if(cropping()){
+    const X=box.x*view.width,Y=box.y*view.height,bw=box.w*view.width,bh=box.h*view.height,u=view.width/(w*fit);
+    g.fillStyle='#0009';g.beginPath();g.rect(0,0,view.width,view.height);g.rect(X,Y,bw,bh);g.fill('evenodd');
+    g.strokeStyle='#fff8';g.lineWidth=u;
+    for(const t of [1/3,2/3]){g.strokeRect(X+t*bw,Y,0,bh);g.strokeRect(X,Y+t*bh,bw,0)}
+    g.strokeStyle=g.fillStyle='#fff';g.lineWidth=2*u;g.strokeRect(X,Y,bw,bh);
+    for(const a of [0,1])for(const b of [0,1])g.fillRect(X+a*bw-7*u,Y+b*bh-7*u,14*u,14*u);
+  }
+  for(const n of ['tilt','fit','rim','back','paper','much'].concat(bars))el(n).value=S[n];
+  for(const a in panels)el(panels[a][0]).hidden=true;
+  el(panels[mode][0]).hidden=false;
+  el('muchrow').hidden=mode=='looks'?S.look=='Original':true;
+  for(const n in inputs)if(n!='big')el(n).hidden=mode=='text'?false:mode=='mark'?[n,sel.kind]!='ink,pen':true;
+  el('paper').hidden=S.back!='Color';
+  el('hue').hidden=el('tool').hidden=mode!='pen';
+  for(const b of el('tools').querySelectorAll('[data-a]'))b.ariaPressed=b.dataset.a=='before'?before:b.dataset.a==mode;
+  const same=JSON.stringify([S.rot,S.tilt,S.flip,shown(),S.back,S.paper]),fresher=cropping()?false:same!=seen,[sw,sh]=size(S);
+  for(const b of el('looks').children){
+    b.ariaPressed=S.look==b.textContent;
+    if(fresher)paint(b.firstChild,Object.assign({},S,zero(),{look:b.textContent,much:100},{text:[],marks:[]}),outer(S),160/Math.max(outer(S).w*sw,outer(S).h*sh));
+  }
+  if(fresher)seen=same;
+};
+
+const real=t=>t.pic>=0?true:!['','Your text'].includes(t.t.trim());
+const keep=()=>{const j=JSON.stringify(Object.assign({},S,{text:S.text.filter(real)}));if(j!=past[now]){past.length=now+1;past.push(j);now++}};
+const framed=()=>S.fit?true:S.rim>0;
+// Keeps words on the frame when it changes. Words with a later blur stay put, so they stay covered.
+const hold=change=>{
+  const A=outer(S),on=framed()?S.text.filter(t=>!S.marks.some(m=>m.kind=='blur'?m.n>t.n:false)).map(t=>[t,level([t.x,t.y],true)]).filter(([t,[x,y]])=>Math.max(Math.abs(x-A.x-A.w/2)/A.w,Math.abs(y-A.y-A.h/2)/A.h)<=.501):[];
+  change();
+  for(const [t] of on){const [x,y]=level([t.x,t.y],true);move(t,x,y)}
+};
+const leave=()=>{
+  if(mode=='crop')hold(()=>{S.crop=box});
+  if(mode=='text')S.text=S.text.filter(real);
+  keep();
+  if(mode!='lights')mode='looks';
+  sel=null;before=false;note('');
+};
+const step=n=>{
+  const m=mode,ghost=m=='text'?!S.text.every(real):false;
+  leave();
+  if(panels[m][0]=='penrow')mode=m;
+  if(ghost)if(n<0)return;
+  if(past[now+n]){now+=n;S=JSON.parse(past[now])}
+};
+const shape=v=>{
+  if(!v)return;
+  const [a,b]=v.split(':'),[W,H]=size(S),r=a/b*H/W,w=Math.min(1,r),h=w/r;
+  box={x:(1-w)/2,y:(1-h)/2,w,h};
+};
+const marks=(to,r)=>{for(const o of S.marks.concat(S.text))o.r=r(o.r);for(const m of S.marks){m.p=m.p.map(to);if(m.from)m.from=to(m.from)}for(const t of S.text)[t.x,t.y]=to([t.x,t.y])};
+const turn=()=>{
+  const c=S.crop;S.rot=(S.rot+(S.flip?3:1))%4;S.crop={x:1-c.y-c.h,y:c.x,w:c.h,h:c.w};
+  marks(([x,y])=>[1-y,x],r=>(r+90)%360);
+};
+const flip=()=>{
+  S.flip^=1;S.tilt=-S.tilt;S.crop.x=1-S.crop.x-S.crop.w;
+  marks(([x,y])=>[1-x,y],r=>-r);
+  for(const t of S.text)t.mirror^=1;
+};
+const inputs={words:'t',ink:'tint',big:'z',face:'face',trim:'trim'};
+const unit=()=>zoom(S)*(sel.p?400:100);
+const pick=o=>{
+  sel=o;mode=o.p?'mark':o.pic>=0?'pic':'text';el('big').max={mark:80,pic:100,text:40}[mode];
+  for(const n in inputs)el(n).value=n=='big'?o.z*unit():o[inputs[n]];
+  if(o.p)note(o.kind=='cut'?'Change its size or remove it.':'Drag it, change its size or remove it.');
+};
+// The middle and half size of something added, before it is turned.
+const reach=o=>{
+  const [W,H,long]=size(S),z=o.z*long,p=pics[o.pic],g=view.getContext('2d');
+  if(o.p){
+    const [[l,r],[t,b]]=[0,1].map(n=>{const a=o.p.map(([x,y])=>spin([(x-.5)*W,(y-.5)*H],-o.r)[n]).sort((a,b)=>a-b);return[a[0],a[a.length-1]]});
+    return[(l+r)/2,(t+b)/2,(r-l+z)/2,(b-t+z)/2];
+  }
+  g.font=font(o,z);
+  return spin([(o.x-.5)*W,(o.y-.5)*H],-o.r).concat(p?[z/2,z*p.height/p.width/2]:[g.measureText(o.t).width/2+z/4,z*.7]);
+};
+const touches=(o,[x,y])=>{
+  const [W,H,long]=size(S),X=(x-.5)*W,Y=(y-.5)*H,c=make('canvas').getContext('2d');
+  if(o.kind=='cut'){const cv=hole(S,o);return cv.getContext('2d').getImageData(x*cv.width,y*cv.height,1,1).data[3]>0}
+  if(o.p){trace(c,o);c.lineWidth=Math.max(o.z*long,long/40);return c.isPointInStroke(X,Y)}
+  const [a,b,w,h]=reach(o),[i,j]=spin([X,Y],-o.r);
+  return Math.max(Math.abs(i-a)/w,Math.abs(j-b)/h)<1;
+};
+const nudge=(o,x,y)=>{o.p=o.p.map(p=>[p[0]+x,p[1]+y]);o.from=0};
+const settle=o=>{
+  if(o.kind!='fix')return;
+  if(o.from)return;
+  match(o);note('');
+  if(!o.from){S=JSON.parse(past[now]);if(mode=='mark')leave();note('That spot is too big. Try a smaller one.')}
+};
+const addText=t=>{
+  const C=S.crop,[W,H,long]=size(S),[x,y]=level([C.x+C.w/2,C.y+C.h/2]);
+  S.text.push({t,x,y,r:-S.tilt,z:clamp(C.w*W*.09/long,.02,.4)/zoom(S),tint:'#ffffff',face:'Clean',trim:'Outline',n:made++});
+};
+const crop=()=>{mode='crop';box=Object.assign({},S.crop);el('ratio').value=''};
+
+const load=async f=>{
+  const over=adding;adding=false;
+  if(!f)return;
+  const mine=++loading;note('Opening your photo');
+  var m;
+  try{m=await createImageBitmap(f)}catch(e){if(mine==loading)note(f.name.toLowerCase().includes('.hei')?'iPhone HEIC photos may not open here. Export it as a JPG, then try again.':"That file couldn't be opened. Try a JPG, PNG or WebP photo.");return}
+  if(mine!=loading)return;
+  if(over){
+    leave();pics.push(m);
+    const [x,y]=level([S.crop.x+S.crop.w/2,S.crop.y+S.crop.h/2]);
+    S.text.push({t:'',pic:pics.length-1,x,y,r:-S.tilt,z:.3/zoom(S),n:made++});
+    keep();pick(S.text[S.text.length-1]);draw();return;
+  }
+  img=m;seen=0;kind=balance()||f.type=='image/png'?'image/png':'image/jpeg';
+  S=fresh();mode='looks';sel=null;before=false;past=[JSON.stringify(S)];now=0;
+  if(Object.hasOwn(looks,wants.look))S.look=wants.look;
+  for(const n of bars)S[n]=clamp(Number(wants[labels[n].toLowerCase()])||0,-100,100);
+  for(var i=clamp(wants.turn??0,0,3);i>0;i--)turn();
+  if(wants.flip)flip();
+  if(wants.ratio){shape(wants.ratio);S.crop=box}
+  if(wants.text)addText(String(wants.text));
+  keep();
+  el('empty').hidden=true;view.hidden=el('tools').hidden=false;note('');draw();
+};
+
+const finished=async()=>{
+  leave();draw();note('Getting your photo ready');await new Promise(r=>setTimeout(r,30));
+  const cv=make('canvas'),A=outer(S),[W,H]=size(S);paint(cv,S,A,Math.min(1,Math.sqrt((matchMedia('(pointer:coarse)').matches?2.4e7:5e7)/(A.w*W*A.h*H))));return cv;
+};
+const packed=cv=>new Promise(r=>cv.toBlob(r,type(),.92));
+const save=async()=>{
+  const cv=await finished(),state=()=>JSON.stringify([loading,S]),at=state();
+  if(app.can.save){
+    const b=await packed(cv),ok=await app.save(b,b.type=='image/jpeg'?'edited.jpg':'edited.png');
+    note(ok?'Saved. Your original is unchanged.':'It was not saved. Press Save to try again.');return;
+  }
+  final.src=cv.toDataURL(type(),.92);await final.decode();
+  if(state()!=at)return;
+  view.hidden=true;final.hidden=false;
+  note('Right-click the photo and choose to save the image. Your original is unchanged.');
+};
+const send=async()=>{
+  const cv=await finished(),k=Math.min(1,1024/Math.max(cv.width,cv.height)),small=make('canvas'),g=small.getContext('2d');
+  small.width=Math.round(cv.width*k);small.height=Math.round(cv.height*k);
+  g.fillStyle='#fff';g.fillRect(0,0,small.width,small.height);g.imageSmoothingQuality='high';g.drawImage(cv,0,0,small.width,small.height);
+  await app.show(await new Promise(r=>small.toBlob(r,'image/jpeg',.85)),'The photo as the user has edited it.');
+  note('Claude has a copy. Ask about it in your next message.');
+};
+const type=()=>S.back=='Clear'?[S.fit,S.rim,S.marks.some(m=>m.kind=='cut')].some(Boolean)?'image/png':kind:kind;
+const tool=a=>()=>{leave();mode=a;note({cut:'Click a plain background to clear it. A bigger size clears more.',fix:'Paint over a small spot to cover it.'}[a]??(painting()?'Press Done, then click a mark to move or remove it.':''))};
+const inCrop=change=>()=>{const on=mode=='crop';leave();change();keep();if(on)crop()};
+const acts={
+  looks:tool('looks'),lights:tool('lights'),pen:tool('pen'),blur:tool('blur'),fix:tool('fix'),cut:tool('cut'),frame:tool('frame'),
+  crop:()=>{leave();crop()},
+  text:()=>{leave();addText('Your text');pick(S.text[S.text.length-1]);draw();el('words').select()},
+  pic:()=>{leave();adding=true;el('file').value='';el('file').click()},
+  whole:()=>{box=Object.assign({},whole);el('ratio').value=''},
+  turn:inCrop(()=>hold(turn)),flip:inCrop(flip),
+  textoff:()=>{for(const k of ['text','marks'])S[k]=S[k].filter(o=>o!=sel);leave()},
+  done:()=>{leave()},
+  undo:()=>{step(-1)},redo:()=>{step(1)},
+  before:()=>{const on=!before;leave();before=on},
+  reset:()=>{leave();S=fresh();keep()},
+  open:()=>{adding=false;el('file').value='';el('file').click()},
+  grow:async()=>{
+    await app.grow();
+  },
+  save,send
+};
+var busy=false;
+for(const b of el('ed').querySelectorAll('[data-a]'))b.onclick=async()=>{
+  const a=b.dataset.a,act=acts[a],slow=['save','send'].includes(a);
+  if(slow){if(busy)return;busy=true}
+  try{await act()}catch(x){note(a=='send'?"It couldn't be sent. Press Save instead.":a=='save'?"It couldn't be shown. Press Send instead.":"That didn't work. Your original is unchanged.")}
+  if(slow)busy=false;else draw();
+};
+for(const n in looks){
+  const b=make('button');
+  b.append(make('canvas'),n);
+  b.onclick=()=>{leave();S.look=n;S.much=100;keep();draw()};
+  el('looks').append(b);
+}
+el('file').oncancel=()=>{adding=false};
+el('file').onchange=()=>load(el('file').files[0]);
+stage.ondragover=e=>{e.preventDefault();stage.classList.add('over')};
+stage.ondragleave=()=>stage.classList.remove('over');
+stage.ondrop=e=>{e.preventDefault();stage.classList.remove('over');adding=img?true:false;load(e.dataTransfer.files[0])};
+document.onpaste=e=>{adding=img?true:false;load(Array.from(e.clipboardData.files).filter(f=>f.type.startsWith('image/'))[0])};
+var due=false;
+const later=()=>{if(due)return;due=true;requestAnimationFrame(()=>{due=false;draw()})};
+for(const n of bars.concat('much')){
+  el(n).oninput=()=>{const v=+el(n).value;before=false;S[n]=n!='much'&&Math.abs(v)<4?0:v;later()};
+  el(n).onchange=keep;el(n).title='Double-tap to reset';
+  el(n).ondblclick=()=>{S[n]=n=='much'?100:0;keep();draw()};
+}
+for(const n in inputs){
+  el(n).oninput=()=>{if(sel){sel[inputs[n]]=n=='big'?el(n).value/unit():el(n).value;if(n=='big')sel.from=0;draw()}};
+  el(n).onchange=()=>{if(sel){settle(sel);keep();draw()}};
+}
+for(const n of ['fit','rim','back','paper']){
+  el(n).oninput=()=>{
+    const none=!framed();
+    before=false;hold(()=>{S[n]=n=='rim'?+el(n).value:el(n).value});
+    if(none)if(S.back=='Clear'){if(n=='fit')S.back='Blur';if(n=='rim')S.back='Color'}
+    if(['fit','rim'].includes(n))if(!framed())S.back='Clear';
+    draw();
+  };
+  el(n).onchange=keep;
+}
+el('ratio').onchange=()=>{shape(el('ratio').value);draw()};
+el('tilt').oninput=()=>{hold(()=>{S.tilt=+el('tilt').value});draw()};
+
+const spot=e=>{const C=shown(),w=view.clientWidth,h=view.clientHeight;return[C.x+e.offsetX/w*C.w,C.y+e.offsetY/h*C.h,w/C.w,h/C.h]};
+view.onpointerdown=e=>{
+  if(before)return;
+  if(e.button)return;
+  if(!e.isPrimary)return;
+  const [x,y,pw,ph]=spot(e),[W,H,long]=size(S),C=S.crop;drag=null;
+  if(mode=='crop'){
+    var near=24;
+    for(const a of [0,1])for(const b of [0,1]){
+      const far=Math.hypot((x-box.x-a*box.w)*pw,(y-box.y-b*box.h)*ph);
+      if(far<near){near=far;drag={a,b,ax:box.x+(1-a)*box.w,ay:box.y+(1-b)*box.h}}
+    }
+    if(Math.max(Math.abs(x-box.x-box.w/2)/box.w,Math.abs(y-box.y-box.h/2)/box.h)<.5)drag??={on:box,dx:x-box.x,dy:y-box.y};
+  }else if(painting()){
+    if(mode=='cut')if(level([x,y]).some(v=>Math.abs(v-.5)>.5))return;
+    drag={m:{kind:mode,tool:mode=='pen'?el('tool').value:'Pen',p:[level([x,y]),level([x+.0005,y])],r:-S.tilt,z:mode=='cut'?el('wide').value/100:el('wide').value*(mode=='pen'?1:4)/400*Math.max(C.w*W,C.h*H)/long/zoom(S),tint:el('hue').value,n:made++}};
+    S.marks.push(drag.m);
+  }else{
+    const at=level([x,y]),cuts=S.marks.filter(m=>m.kind=='cut'),rest=S.marks.filter(m=>m.kind!='cut').concat(S.text).sort((a,b)=>a.n-b.n),hit=cuts.concat(rest).filter(o=>touches(o,at)).pop();
+    if(!hit){
+      if(mode=='mark'){leave();draw()}
+      // Press and hold the photo to see it before your changes.
+      else holding=setTimeout(()=>{before=true;draw()},200);
+      return;
+    }
+    // A mark moves only once it is picked, so a stray drag can't uncover a blur.
+    if(hit.p){if(hit==sel)if(hit.kind!='cut')drag={ink:hit,at}}
+    else{const [X,Y]=level([hit.x,hit.y],true);drag={on:hit,t:hit,dx:x-X,dy:y-Y}}
+    pick(hit);
+  }
+  if(drag)view.setPointerCapture(e.pointerId);
+  draw();
+};
+const move=(o,x,y)=>{const A=o==box?whole:outer(S),w=o.w??0,h=o.h??0,p=[clamp(x,A.x,A.x+A.w-w),clamp(y,A.y,A.y+A.h-h)];[o.x,o.y]=o==box?p:level(p)};
+view.onpointermove=e=>{
+  if(!drag)return;
+  const [x,y]=spot(e),{m,on,ink,at,a,b,ax,ay}=drag;
+  if(m){if(m.kind=='cut')return;if(m.tool!='Pen')m.p.length=1;m.p.push(level([x,y]))}
+  else if(ink){const to=drag.at=level([x,y]);nudge(ink,to[0]-at[0],to[1]-at[1])}
+  else if(on)move(on,x-drag.dx,y-drag.dy);
+  else{
+    const mw=a?1-ax:ax,mh=b?1-ay:ay,[W,H]=size(S),v=el('ratio').value;
+    var w=clamp(a?x-ax:ax-x,.03,mw),h=clamp(b?y-ay:ay-y,.03,mh);
+    if(v){const [m,n]=v.split(':'),r=m/n*H/W;h=w/r;if(h>mh){h=mh;w=h*r}}
+    box={x:a?ax:ax-w,y:b?ay:ay-h,w,h};
+  }
+  later();
+};
+var holding=0;
+view.onpointerup=view.onpointercancel=view.onpointerleave=()=>{
+  clearTimeout(holding);if(holding)if(before){before=false;draw()}
+  holding=0;
+  if(!drag)return;
+  const {m,t,ink}=drag,o=m??ink;drag=null;
+  if(o){settle(o);draw()}
+  if(t??o)keep();
+};
+document.onkeydown=e=>{
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],way={z:e.shiftKey?1:-1,y:1}[e.key.toLowerCase()],on=mode=='crop'?box:sel;
+  if(drag)return;
+  if(e.target==el('words')){if(e.key!='Enter')return;if(e.isComposing)return;leave()}
+  else if(e.ctrlKey?true:e.metaKey){if(!way)return;step(way)}
+  else if(e.target==view){
+    if(!on)return;
+    if(['Delete','Backspace'].includes(e.key)){if(!sel)return;acts.textoff();e.preventDefault();draw();return}
+    if(!d)return;
+    if(on.p){if(on.kind=='cut')return;nudge(on,d[0]*.01,d[1]*.01);settle(on);keep();e.preventDefault();draw();return}
+    const [x,y]=on==box?[on.x,on.y]:level([on.x,on.y],true);move(on,x+d[0]*.01,y+d[1]*.01);if(mode!='crop')keep()
+  }else return;
+  e.preventDefault();draw();
+};
+app.changed=full=>{
+  tall=full?Math.max(300,innerHeight-340):440;
+  stage.style.setProperty('--tall',tall+'px');
+  for(const b of el('ed').querySelectorAll('[data-a=grow]'))b.textContent=full?'Smaller':'Full screen';
+  if(final.hidden)draw();
+};
+new ResizeObserver(() => requestAnimationFrame(()=>{if(final.hidden)draw()})).observe(el('ed'));
+load(el('file').files[0]);
+})()
+</script>
+<script>
+const pics = {
+  'photo': 'M15 8h.01 M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12 M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5 M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3',
+  'wand': 'M6 21l15 -15l-3 -3l-15 15l3 3 M15 6l3 3 M9 3a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2 M19 13a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2',
+  'adjustments': 'M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0 M6 4v4 M6 12v8 M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0 M12 4v10 M12 18v2 M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0 M18 4v1 M18 9v11',
+  'crop': 'M8 5v10a1 1 0 0 0 1 1h10 M5 8h10a1 1 0 0 1 1 1v10',
+  'frame': 'M4 7l16 0 M4 17l16 0 M7 4l0 16 M17 4l0 16',
+  'typography': 'M4 20l3 0 M14 20l7 0 M6.9 15l6.9 0 M10.2 6.3l5.8 13.7 M5 20l6 -16l2 0l7 16',
+  'photo-plus': 'M15 8h.01 M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5 M3 16l5 -5c.928 -.893 2.072 -.893 3 0l4 4 M14 14l1 -1c.67 -.644 1.45 -.824 2.182 -.54 M16 19h6 M19 16v6',
+  'pencil': 'M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4 M13.5 6.5l4 4',
+  'blur': 'M12 21a9.01 9.01 0 0 0 2.32 -.302a9 9 0 0 0 1.74 -16.733a9 9 0 1 0 -4.06 17.035 M12 3v17 M12 12h9 M12 9h8 M12 6h6 M12 18h6 M12 15h8',
+  'bandage': 'M14 12l0 .01 M10 12l0 .01 M12 10l0 .01 M12 14l0 .01 M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7',
+  'scissors': 'M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M8.6 8.6l10.4 10.4 M8.6 15.4l10.4 -10.4',
+  'device-floppy': 'M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2 M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M14 4l0 4l-6 0l0 -4',
+  'arrow-back-up': 'M9 14l-4 -4l4 -4 M5 10h11a4 4 0 1 1 0 8h-1',
+  'arrow-forward-up': 'M15 14l4 -4l-4 -4 M19 10h-11a4 4 0 1 0 0 8h1'
+};
+document.querySelectorAll('i.ti').forEach(i => {
+  i.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + pics[i.className.slice(6)] + '"/></svg>';
+});
+</script>
+</body>
+</html>

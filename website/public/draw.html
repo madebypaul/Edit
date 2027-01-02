@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Draw on a screenshot online, free and with no account: /draw</title>
+<meta name="description" content="Paste a screenshot, circle what you mean and add numbered notes, or sketch a screen from scratch. Copy it into any chat. Free, no account, and nothing is uploaded.">
+<link rel="canonical" href="https://editingtool.app/draw">
+<meta property="og:title" content="Circle what you mean."><meta property="og:description" content="Draw on a screenshot or sketch an idea, then paste it into any chat. Free, no account, nothing uploaded.">
+<meta property="og:image" content="https://editingtool.app/img/share.jpg"><meta property="og:url" content="https://editingtool.app/draw"><meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="stylesheet" href="/draw.css">
+<script src="/js/draw/page.js" defer></script><script src="/js/draw/read.js" defer></script><script src="/js/draw/pad.js" defer></script>
+</head>
+<body>
+<header><a id="home" href="/draw" aria-label="/draw"><b>/</b>draw</a><a class="other" href="/">Edit a photo</a></header>
+<main>
+<div class="top"><h1>Circle what you mean.</h1><p>Paste a screenshot and mark it up, or sketch something new. Then copy it into any chat.</p></div>
+<div id="pad">
+<div class="row" id="tools" role="toolbar" aria-label="Drawing tools"></div>
+<div class="row" id="kit" hidden></div>
+<div id="page"><canvas id="art" tabindex="0" role="application" aria-label="Drawing page. Pick a tool, then press Enter to place it, or Tab to go through what is on the page."></canvas><canvas id="top" aria-hidden="true"></canvas><textarea id="words" aria-label="Words" rows="1" spellcheck="false" hidden></textarea><div id="chosen" hidden></div></div>
+<div class="row" id="ask-row"><button id="done">Done</button><button id="finger" aria-pressed="false" hidden>Draw with finger</button><button id="grow" hidden>Full screen</button><button id="save" hidden>Save</button><button id="copy" hidden>Copy</button><input id="ask" aria-label="What should Claude do with it?" placeholder="What should Claude do with it?" maxlength="300"><button id="go">Send</button></div>
+</div>
+<div id="ask-words" role="group" aria-label="What your handwriting says" hidden></div>
+<input id="file" type="file" accept="image/*" hidden>
+<p id="note" role="status"></p>
+<p id="heard" class="quiet" aria-live="polite"></p>
+<section class="about">
+<div><h2>Show, don't explain</h2><p>Drop numbered notes on the exact spot. An AI, a designer or a friend can see what should change.</p></div>
+<div><h2>Messy is fine</h2><p>Hold still at the end of a stroke and a wobbly box turns into a clean one. Buttons, phones and lists are ready to drop in.</p></div>
+<div><h2>It stays on your device</h2><p>Nothing is uploaded. The black cover really removes what is under it from the picture you save or copy.</p></div>
+</section>
+<footer>Made by madebypaul. Not made by or connected to Anthropic.</footer>
+</main>
+<noscript><p>This pad needs JavaScript turned on.</p></noscript>
+</body>
+</html>

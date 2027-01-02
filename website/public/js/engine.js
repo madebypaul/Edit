@@ -222,6 +222,19 @@ export const toneOf = S => {
 const rectOn = (S, v, C) => { const [W, H] = size(S); return [v.x + C.x * W * v.k, v.y + C.y * H * v.k, C.w * W * v.k, C.h * H * v.k]; };
 const clean = (q, v) => { const [x, y, w, h] = q; return v ? q : [Math.round(x), Math.round(y), Math.round(x + w) - Math.round(x), Math.round(y + h) - Math.round(y)]; };
 
+// Light and color changed only where it was painted. Strokes are kept in photo positions, so they turn and crop with it.
+const isLight = o => o.type === 'light' && !o.hide && o.strokes.length > 0 && Object.values(o.tone).some(Boolean);
+const paintLight = (cv, S, M, o, at) => {
+  const k = Math.min(1, 900 / Math.max(cv.width, cv.height)), mask = make(cv.width * k, cv.height * k), m = mask.getContext('2d'), grow = Math.hypot(M.a, M.b) * k;
+  m.setTransform(new DOMMatrix().scale(mask.width / cv.width, mask.height / cv.height).multiply(M)); m.lineCap = m.lineJoin = 'round';
+  let wide = 0;
+  for (const q of o.strokes) { m.globalCompositeOperation = q.off ? 'destination-out' : 'source-over'; m.lineWidth = q.w; wide = Math.max(wide, q.w); m.beginPath(); q.p.forEach((p, i) => m[i ? 'lineTo' : 'moveTo'](...p)); if (q.p.length < 2) m.lineTo(q.p[0][0] + .1, q.p[0][1]); m.stroke(); }
+  const soft = blurred(mask, Math.max(1, wide * grow * .16)), lit = make(cv.width, cv.height), l = lit.getContext('2d'), g = cv.getContext('2d');
+  l.drawImage(cv, 0, 0); applyTone(lit, { ...flat(), ...o.tone }, at);
+  l.globalCompositeOperation = 'destination-in'; l.imageSmoothingQuality = 'high'; l.drawImage(soft, 0, 0, cv.width, cv.height);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.drawImage(lit, 0, 0); g.restore();
+};
+
 // The photo itself: fixes, light, background and frame, but nothing added on top.
 const paintGround = (cv, S, v, { whole = false } = {}) => {
   const g = cv.getContext('2d'), [W, H] = size(S), M = matrix(S, v), z = zoomFor(S), iw = doc.img.width, ih = doc.img.height;
@@ -231,6 +244,7 @@ const paintGround = (cv, S, v, { whole = false } = {}) => {
   const put = c => { c.imageSmoothingQuality = 'high'; c.setTransform(M); c.drawImage(src, -iw / 2, -ih / 2, iw, ih); c.setTransform(1, 0, 0, 1, 0, 0); };
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); put(g);
   applyTone(cv, toneOf(S), { box: crop, unit: Math.max(W, H) * v.k, off: [v.x, v.y] });
+  for (const o of S.items) if (isLight(o)) paintLight(cv, S, M, o, { box: crop, unit: Math.max(W, H) * v.k, off: [v.x, v.y] });
   const mask = S.cut && pics[S.cut];
   let behind;
   if (mask) {
@@ -280,7 +294,7 @@ export const forget = () => { groundKey = mendKey = null; };
 export const paint = (cv, S, v, { whole = false, items = true, keep = false, skip } = {}) => {
   const g = cv.getContext('2d');
   if (keep) {
-    const { items: list, ...rest } = S, key = JSON.stringify([doc.id, rest, list.filter(o => isMend(o) || o.type === 'blur' && S.fill === 'blur' && (S.fit || S.rim)), v, whole, cv.width, cv.height]);
+    const { items: list, ...rest } = S, key = JSON.stringify([doc.id, rest, list.filter(o => isMend(o) || isLight(o) || o.type === 'blur' && S.fill === 'blur' && (S.fit || S.rim)), v, whole, cv.width, cv.height]);
     if (key !== groundKey) { ground ||= make(); if (ground.width !== cv.width || ground.height !== cv.height) { ground.width = cv.width; ground.height = cv.height; } paintGround(ground, S, v, { whole }); groundKey = key; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(ground, 0, 0);
   } else paintGround(cv, S, v, { whole });
@@ -288,7 +302,7 @@ export const paint = (cv, S, v, { whole = false, items = true, keep = false, ski
   const M = matrix(S, v), all = rectOn(S, v, whole ? { x: 0, y: 0, w: 1, h: 1 } : outer(S));
   g.save(); g.beginPath(); g.rect(...clean(all)); g.clip();
   for (const o of S.items) {
-    if (o === skip || o.hide || o.type === 'patch') continue;
+    if (o === skip || o.hide || o.type === 'patch' || o.type === 'light') continue;
     if (o.type === 'fix') { if (o.from) continue; g.globalAlpha = .5; setM(g, M.multiply(itemMatrix(S, o))); inkPath(g, o); g.strokeStyle = '#ff5a36'; g.stroke(); g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0); continue; }
     paintItem(g, S, M, o);
   }

@@ -28,6 +28,7 @@ header{display:flex;align-items:center;gap:12px;height:60px;padding:0 20px;backg
 #home b,#demo figcaption b,.samples b{color:var(--hot);font-weight:700;margin-right:2px}
 #open{gap:4px}
 .only{display:none!important}.end{margin-left:auto;display:flex;gap:8px}
+#todraw{color:var(--dim);text-decoration:none;font-weight:500}#todraw:hover{color:var(--ink)}
 
 /* Front page */
 #landing{max-width:1240px;margin:0 auto;padding:0 20px}

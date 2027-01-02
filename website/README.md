@@ -1,6 +1,6 @@
-# /edit on the web
+# /edit and /draw on the web
 
-The photo editor at [editingtool.app](https://editingtool.app). Type what you want and the photo changes, or use the tools by hand. It all runs in the visitor's browser.
+The photo editor at [editingtool.app](https://editingtool.app), and a drawing pad at [editingtool.app/draw](https://editingtool.app/draw). Type what you want and the photo changes, or use the tools by hand. It all runs in the visitor's browser.
 
 This is separate from the two plugins in this repo and shares no code with them.
 
@@ -12,6 +12,7 @@ This is separate from the two plugins in this repo and shares no code with them.
 | `public/js/tone.js` | Filters and sliders |
 | `public/js/say.js` | Turns typed words into edits. No AI |
 | `public/js/brain.js` | Runs the background and erase models |
+| `public/draw.html`, `public/js/draw/` | The drawing pad at /draw |
 | `public/_headers` | Security rules the host sends |
 | `tools/` | How the icons, share picture and smaller models were made |
 

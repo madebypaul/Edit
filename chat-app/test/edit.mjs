@@ -1,0 +1,17 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');import fs from 'fs';
+const w=+process.argv[2],b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok ':'BAD',n,c?'':x)};
+const P=new URL('./shots/',import.meta.url).pathname,p=await b.newPage({viewport:{width:w,height:900}}),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
+await p.goto('http://localhost:8123/?v=edit'+(w<500?'&theme=dark':'')+'&args='+encodeURIComponent('{"look":"Auto","detail":10}'));await p.waitForTimeout(400);const f=p.frames()[1];
+const mean=()=>f.evaluate(()=>{const c=document.getElementById('view'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];return Math.round(s/d.length*4/3)});
+const look=async n=>{await f.click('#looks button:has-text("'+n+'")');await p.waitForTimeout(120)},act=async a=>{await f.locator('#ed [data-a='+a+']:visible').first().click();await p.waitForTimeout(150)};
+await f.setInputFiles('#file',new URL('../../website/public/img/plate.jpg',import.meta.url).pathname);await p.waitForFunction(()=>1);await p.waitForTimeout(1500);
+const auto=await mean();await p.screenshot({path:P+'e1-'+w+'.png'});await look('Original');const plain=await mean();ok('auto from Claude brightens',auto>plain+8,auto+' '+plain);
+await look('Mono');const m1=await mean();ok('strength row',await f.isVisible('#much'));await f.fill('#much','0');await p.waitForTimeout(150);ok('strength 0 is original',Math.abs(await mean()-plain)<5);await look('Original');
+await act('lights');await f.fill('#shadows','80');await p.waitForTimeout(200);const s=await mean();ok('shadows',s>plain+8,s+' '+plain);await f.dblclick('#shadows');await p.waitForTimeout(200);console.log('   after reset',await f.inputValue('#shadows'));
+await f.fill('#exposure','50');await p.waitForTimeout(200);const r=await f.evaluate(()=>{const r=document.getElementById('view').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});const on=await mean();await p.mouse.move(...r);await p.mouse.down();await p.waitForTimeout(400);const held=await mean();await p.mouse.up();await p.waitForTimeout(150);ok('hold to compare',held<on-10&&Math.abs(await mean()-on)<3,held+' '+on);
+await p.screenshot({path:P+'e2-'+w+'.png'});
+await act('blur');await p.mouse.move(r[0]-60,r[1]);await p.mouse.down();await p.mouse.move(r[0]+40,r[1]+10,{steps:8});await p.mouse.up();await act('done');
+await act('fix');await p.mouse.move(r[0]-100,r[1]+60);await p.mouse.down();await p.mouse.move(r[0]-90,r[1]+62,{steps:3});await p.mouse.up();await p.waitForTimeout(300);await act('done');
+await act('frame');await f.selectOption('#fit','1:1');await p.waitForTimeout(500);await p.screenshot({path:P+'e3-'+w+'.png'});
+await act('save');await p.waitForFunction(()=>log.find(x=>x.method=='ui/download-file'),null,{timeout:9000}).catch(()=>{});const d=await p.evaluate(()=>log.find(x=>x.method=='ui/download-file')?.params.contents[0].resource);ok('save',d?.blob.length>9000);if(d)fs.writeFileSync(P+'e-out-'+w+'.png',Buffer.from(d.blob,'base64'));
+ok('side',await f.evaluate(()=>document.documentElement.scrollWidth-innerWidth)<=0);ok('no errors',!errs.length,errs.slice(0,3).join('|'));console.log(w,'bad',bad);await b.close();
